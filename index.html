@@ -1320,7 +1320,9 @@
               "Managed 110 nurses and techs in a 52-bed emergency department seeing 85,000 visits a year.",
               "Cut door-to-provider time from 38 to <b>17 minutes</b> with a split-flow triage model and a provider-in-triage pilot.",
               "Dropped patients who left without being seen from 6.1% to 1.8%.",
-              "Built a surge plan used during three seasonal respiratory waves without diverting ambulances."
+              "Built a surge plan used during three seasonal respiratory waves without diverting ambulances.",
+              "Opened a 10-bed observation unit that freed inpatient beds and cut average emergency boarding time by 2.5 hours.",
+              "Raised the department's patient experience score from the 41st to the 78th percentile in two years."
             ]
           },
           {
@@ -1331,7 +1333,8 @@
             bullets: [
               "Designed and taught orientation for 200+ new nurses a year across medical, surgical, and step-down units.",
               "Built a simulation lab curriculum for rapid-response events that improved code-team response times by 30%.",
-              "Rolled out new electronic health record charting to 650 nurses with 98% go-live competency."
+              "Rolled out new electronic health record charting to 650 nurses with 98% go-live competency.",
+              "Created yearly skills fairs for sepsis, restraints, and blood transfusion that every inpatient nurse completes."
             ]
           },
           {
@@ -1394,16 +1397,37 @@
           { category: "Clinical", items: "Emergency & Critical Care · Surgical Services · Rapid Response · Patient Flow · Care Transitions" },
           { category: "Systems", items: "Epic EHR · Kronos / UKG · Tableau · Microsoft Excel · Policy & Procedure Writing" }
         ],
+        extras: [
+          {
+            id: "talks",
+            title: "Presentations & Publications",
+            items: [
+              "<b>“Keeping New Nurses Past Year One”</b> — State Nurse Leaders Annual Conference, Columbus, OH (2024).",
+              "<b>“Split-Flow Triage in a Community Emergency Department”</b> — Regional Emergency Nursing Symposium (2020).",
+              "Co-author, “A Bundle Approach to Central-Line Infections on Medical-Surgical Units,” <i>Journal of Hospital Nursing Practice</i> (2023).",
+              "Guest lecturer, nursing leadership course, Buckeye State University College of Nursing (2021 – Present)."
+            ]
+          },
+          {
+            id: "service",
+            title: "Committees & Volunteering",
+            items: [
+              "Chair, Nursing Quality Council; member, Hospital Patient Safety Committee (2021 – Present).",
+              "Board member, Central Ohio Free Clinic; organize monthly blood-pressure and diabetes screenings (2016 – Present).",
+              "Volunteer nurse, county emergency preparedness drills and vaccination clinics (2012 – Present)."
+            ]
+          }
+        ],
         styling: {
           pages: 2,
-          fontSize: 10.5,
-          lineHeight: 1.3,
+          fontSize: 11,
+          lineHeight: 1.33,
           themeColor: "#0e7490",
           fontFamily: '"Liberation Sans", Arial, Helvetica, sans-serif',
-          tagSize: 10.5,
-          h2MarginTop: 8,
+          tagSize: 11,
+          h2MarginTop: 10,
           h2MarginBottom: 3,
-          rowMarginTop: 6,
+          rowMarginTop: 8,
           liMargin: 2,
           marginTop: 0.4,
           marginBottom: 0.4,
@@ -1560,6 +1584,9 @@ try { zoomed = store.get(K_ZOOM) === '1'; } catch (e) {}
 /* G4 sets this to the public repo's issues URL to switch on Suggest a feature. While empty, every entry point stays hidden. */
 const FEEDBACK_URL = 'https://github.com/tatinc23/resume-studio/issues/new';
 const BUILTIN_IDS = new Set(BUILTIN_PRESETS.map(p => p.id));
+// Fingerprints of every sample version shipped before (add the current ones here whenever a sample changes).
+const sampleHash = p => { const s = JSON.stringify(p); let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); };
+const OLD_SAMPLE_HASHES = new Set(['htk1l7', '7fjvwf', 'ejyq1i', '1ad2lr', '557ltn', '1fzkdeo', '199fumo', '1hpsz85', '16xj2nc', '1b1vgsx', '154bjrx']);
 const $ = id => document.getElementById(id);
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -1614,6 +1641,14 @@ function init() {
   if (!Array.isArray(presets) || !presets.length) presets = clone(BUILTIN_PRESETS);
   // Samples added in a later release reach returning visitors too (their own resumes and sample edits are kept).
   BUILTIN_PRESETS.forEach(b => { if (!presets.some(p => p.id === b.id)) presets.push(clone(b)); });
+  // A saved sample nobody edited (it still matches a version we shipped) is swapped for the current one.
+  let refreshed = false;
+  presets = presets.map(p => {
+    const b = BUILTIN_IDS.has(p.id) && OLD_SAMPLE_HASHES.has(sampleHash(p)) && BUILTIN_PRESETS.find(x => x.id === p.id);
+    if (!b || sampleHash(b) === sampleHash(p)) return p;
+    refreshed = true; return clone(b);
+  });
+  if (refreshed && saved) persistNow();
   buildStatic();
   select(store.get(K_ACTIVE) || presets[0].id, true);
   wire();
