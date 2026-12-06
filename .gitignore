@@ -1,0 +1,6 @@
+dist/
+.private-guard
+.DS_Store
+.wrangler/
+node_modules/
+.env*

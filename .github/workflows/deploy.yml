@@ -1,0 +1,32 @@
+# Deploy the public site to Cloudflare Pages. Stays switched off while the
+# repo is private: the deploy job below only runs on public repos, so pushes
+# to main never touch the live site until the repo is made public.
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    # Gate: skip the deploy while this repo is still private.
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build the public site
+        run: ./scripts/build-public.sh
+        env:
+          PRIVATE_GUARD_PATTERNS: ${{ secrets.PRIVATE_GUARD_PATTERNS }}
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=resume-studio --branch=main --commit-dirty=true

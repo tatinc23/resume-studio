@@ -1,0 +1,2632 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Resume Studio</title>
+  <meta name="description" content="Write a one-page resume in your browser. Start from a sample or import your own, edit right on the page, and download a PDF. Nothing is uploaded.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #F6F7F5;
+      --field: #FFFFFF;
+      --line: #D9DEDA;
+      --ink: #1D2321;
+      --ink-soft: #5B6662;
+      --mat: #2E5B4F;
+      --mat-grid: rgba(255,255,255,.07);
+      --mat-grid-strong: rgba(255,255,255,.14);
+      --pencil: #8FD3EA;
+      --pencil-ink: #13708F;
+      --ok: #2F7D4F;
+      --over: #B9461A;
+      --amber: #8A5A00;
+      --ui: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
+      --r-sm: 6px;
+      --r-md: 10px;
+      /* Resume sheet (user-controlled) */
+      --theme-color: #a97f17;
+      --font-family: "Liberation Sans", Arial, Helvetica, sans-serif;
+      --sheet-ink: #111111;
+      --mute: #555555;
+      --rule: #bbbbbb;
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --paper: #1A1F1D; --field: #121615; --line: #2D3532; --ink: #E8ECEA; --ink-soft: #A3AEA9;
+        --mat: #1F3F37; --pencil-ink: #7CC6DF; --ok: #6CC08E; --over: #F08A5D; --amber: #E3B341;
+        color-scheme: dark;
+      }
+    }
+    :root[data-theme="dark"] {
+      --paper: #1A1F1D; --field: #121615; --line: #2D3532; --ink: #E8ECEA; --ink-soft: #A3AEA9;
+      --mat: #1F3F37; --pencil-ink: #7CC6DF; --ok: #6CC08E; --over: #F08A5D; --amber: #E3B341;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { height: 100%; margin: 0; }
+    body { font: 15px/1.45 var(--ui); color: var(--ink); background: var(--paper); }
+    button, select, input, textarea { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--pencil); outline-offset: 2px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* ---------- Shell ---------- */
+    .app { display: grid; height: 100vh; height: 100dvh; grid-template-rows: 56px 1fr; grid-template-columns: 76px 340px 1fr; grid-template-areas: "top top top" "rail panel desk"; }
+    .app.panel-closed { grid-template-columns: 76px 0 1fr; }
+    .app.panel-closed .panel { display: none; }
+
+    .top { grid-area: top; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--paper); position: relative; z-index: 30; }
+    .mark { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; white-space: nowrap; }
+    .mark svg { flex: none; }
+    .doc { display: flex; align-items: center; gap: 8px; margin-left: 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: transparent; cursor: pointer; min-width: 0; max-width: 460px; }
+    .doc:hover, .doc[aria-expanded="true"] { border-color: var(--ink-soft); }
+    .doc .who { font-weight: 700; white-space: nowrap; }
+    .doc .what { color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .doc svg { flex: none; }
+    .tag { font-size: 12px; padding: 1px 7px; border-radius: 99px; background: color-mix(in srgb, var(--pencil) 35%, transparent); color: var(--pencil-ink); font-weight: 500; white-space: nowrap; }
+    .spacer { flex: 1; min-width: 0; }
+    .fit { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 0; background: none; border-radius: var(--r-sm); font-weight: 500; white-space: nowrap; cursor: pointer; }
+    .fit:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+    .fit.ok { color: var(--ok); }
+    .fit.over { color: var(--over); background: color-mix(in srgb, var(--over) 10%, transparent); }
+    .fit .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+    .saved { color: var(--ink-soft); font-size: 13px; white-space: nowrap; }
+    .saved.bad { color: var(--over); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: transparent; padding: 7px 12px; border-radius: var(--r-sm); cursor: pointer; white-space: nowrap; text-decoration: none; color: var(--ink); }
+    .btn:hover { border-color: var(--ink-soft); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 700; }
+    .btn.primary:hover:not(:disabled) { opacity: .88; }
+    .btn.small { padding: 4px 10px; font-size: 14px; }
+    .btn.block { width: 100%; }
+    .help { width: 34px; height: 34px; padding: 0; border-radius: 50%; font-weight: 700; }
+    .short { display: none; }
+    .top-act svg { flex: none; }
+    .btn.top-act { flex: none; }
+    /* Mid widths: drop the "Saved" note, then the button words, before anything wraps */
+    @media (max-width: 1240px) { .saved { display: none; } }
+    @media (max-width: 1060px) { .btn.top-act { width: 34px; height: 34px; padding: 0; } .top-act .lbl { display: none; } }
+    /* Narrow phones: no room; both stay in More (and Import in the resume menu) */
+    @media (max-width: 560px) { .btn.top-act, .doc .tag { display: none; } .doc .who { min-width: 0; overflow: hidden; text-overflow: ellipsis; } }
+
+    /* Menus */
+    .menu { position: absolute; z-index: 40; min-width: 280px; max-width: min(380px, calc(100vw - 16px)); max-height: calc(100vh - 80px); overflow-y: auto; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: 0 18px 40px -12px rgba(0,0,0,.35); padding: 6px; }
+    .menu h4 { margin: 10px 10px 4px; font-size: 13px; font-weight: 500; color: var(--ink-soft); }
+    .menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; }
+    .menu button, .menu a { display: flex; width: 100%; align-items: baseline; gap: 8px; text-align: left; padding: 8px 10px; border: 0; background: none; border-radius: var(--r-sm); cursor: pointer; text-decoration: none; color: var(--ink); }
+    .menu button:hover, .menu a:hover, .menu button:focus-visible, .menu a:focus-visible { background: color-mix(in srgb, var(--pencil) 22%, transparent); }
+    .menu button[aria-current="true"] { font-weight: 700; }
+    .menu button[aria-current="true"]::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--pencil-ink); flex: none; align-self: center; }
+    .menu .sub { color: var(--ink-soft); font-size: 13px; margin-left: auto; white-space: nowrap; }
+    .menu .danger { color: var(--over); }
+    .menu button:disabled { opacity: .45; cursor: not-allowed; }
+    .menu .lead { font-weight: 700; }
+    .menu button.opt { display: block; }
+    .menu .opt b { display: block; }
+    .menu .desc { display: block; color: var(--ink-soft); font-size: 13px; }
+
+    /* Rail */
+    .rail { grid-area: rail; border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 8px 6px; gap: 2px; background: var(--paper); }
+    .tool { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 2px; border: 0; background: none; border-radius: var(--r-sm); cursor: pointer; font-size: 12px; line-height: 1.2; color: var(--ink-soft); text-align: center; }
+    .tool svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .tool:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+    .tool[aria-pressed="true"] { color: var(--ink); background: color-mix(in srgb, var(--pencil) 30%, transparent); }
+
+    /* Panel */
+    .panel { grid-area: panel; border-right: 1px solid var(--line); overflow-y: auto; padding: 20px 20px 40px; background: var(--paper); }
+    .pane h2 { font-size: 20px; margin: 0 0 4px; }
+    .pane .lede { color: var(--ink-soft); margin: 0 0 20px; }
+    .pane h3 { font-size: 15px; margin: 22px 0 8px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+    .close { border: 0; background: none; cursor: pointer; font-size: 24px; line-height: 1; color: var(--ink-soft); padding: 2px 8px; border-radius: var(--r-sm); }
+    .close:hover { color: var(--ink); }
+    .field { margin-bottom: 16px; }
+    .field label, .field .label { display: block; font-weight: 700; margin-bottom: 2px; }
+    .field .hint { display: block; color: var(--ink-soft); font-size: 13px; margin-bottom: 6px; }
+    .input, .field input[type="text"], .field select, .field textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--field); }
+    .field textarea { min-height: 160px; resize: vertical; }
+    .result { border-left: 3px solid var(--pencil); padding: 10px 12px; background: color-mix(in srgb, var(--pencil) 12%, transparent); border-radius: 0 var(--r-sm) var(--r-sm) 0; margin: 4px 0 16px; }
+    .result.empty { color: var(--ink-soft); }
+    .stack { display: flex; flex-direction: column; gap: 8px; }
+    .seg { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; flex-wrap: wrap; }
+    .seg-label { font-weight: 700; margin-right: auto; }
+    .seg-btn { border: 1px solid var(--line); background: var(--field); padding: 6px 12px; border-radius: var(--r-sm); cursor: pointer; color: var(--ink); }
+    .seg-btn[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 700; }
+    .sec-list { list-style: none; margin: 0 0 8px; padding: 0; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--field); }
+    .sec-list li { display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 10px; border-top: 1px solid var(--line); }
+    .sec-list li:first-child { border-top: 0; }
+    .sec-list .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sec-list li.off .nm { color: var(--ink-soft); text-decoration: line-through; }
+    .sec-list .ib { border: 1px solid transparent; background: none; border-radius: var(--r-sm); width: 30px; height: 30px; cursor: pointer; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
+    .sec-list .ib:hover:not(:disabled) { border-color: var(--line); }
+    .sec-list .ib:disabled { opacity: .3; cursor: default; }
+    .sec-list .vis { border: 1px solid var(--line); background: none; border-radius: var(--r-sm); padding: 4px 8px; cursor: pointer; font-size: 13px; color: var(--ink); min-width: 52px; }
+    .plain-pre { margin: 0; max-height: min(52vh, 460px); overflow: auto; padding: 12px; background: var(--field); border: 1px solid var(--line); border-radius: var(--r-sm); font: 13px/1.45 "JetBrains Mono", ui-monospace, monospace; white-space: pre-wrap; word-break: break-word; }
+    #plainDlg { width: min(720px, calc(100vw - 24px)); }
+    .note { color: var(--ink-soft); font-size: 13px; }
+    .pane a { color: var(--pencil-ink); }
+
+    .slider { margin-bottom: 14px; }
+    .slider .row { display: flex; justify-content: space-between; font-weight: 500; margin-bottom: 4px; }
+    .slider .row output { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+    .slider input { width: 100%; accent-color: var(--pencil-ink); }
+    .meter { height: 8px; background: color-mix(in srgb, var(--ink) 10%, transparent); border-radius: 99px; overflow: hidden; margin: 8px 0 6px; }
+    .meter > div { height: 100%; background: var(--ok); border-radius: 99px; transition: width .2s; }
+    .meter.over > div { background: var(--over); }
+    .fit-text { margin: 0 0 12px; }
+    .fit-text b.ok { color: var(--ok); }
+    .fit-text b.over { color: var(--over); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .chip { border: 1px solid var(--line); background: var(--field); border-radius: 99px; padding: 4px 11px; cursor: pointer; font-size: 14px; }
+    .chip:hover { border-color: var(--pencil-ink); color: var(--pencil-ink); }
+    .chip.missing { border-style: dashed; }
+
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatch { display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--field); cursor: pointer; font-size: 14px; }
+    .swatch i { width: 18px; height: 18px; border-radius: 50%; flex: none; }
+    .swatch[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 700; }
+
+    .checks { list-style: none; margin: 0; padding: 0; }
+    .checks li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+    .checks li:first-child { border-top: 0; }
+    .checks .icon { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+    .checks .icon.ok { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+    .checks .icon.warn { background: color-mix(in srgb, var(--over) 15%, transparent); color: var(--over); }
+    .checks .why { display: block; color: var(--ink-soft); font-size: 13px; margin-top: 2px; }
+    .checks input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--pencil-ink); }
+
+    /* ---------- Desk ---------- */
+    .desk { grid-area: desk; position: relative; overflow: auto; background: var(--mat); }
+    .banner { position: sticky; top: 12px; z-index: 5; margin: 12px auto 0; width: min(640px, calc(100% - 32px)); display: flex; gap: 12px; align-items: start; background: var(--paper); color: var(--ink); border-radius: var(--r-md); padding: 12px 14px; box-shadow: 0 12px 30px -10px rgba(0,0,0,.5); }
+    .banner p { margin: 0; flex: 1; }
+    .stage { position: relative; margin: 48px auto 96px; }
+    .scaler { width: 8.5in; transform-origin: 0 0; position: relative; }
+    .page-end { position: absolute; left: -16px; right: -16px; top: 11in; border-top: 2px dashed var(--pencil); pointer-events: none; }
+    .page-end span { position: absolute; right: 0; top: 4px; font: 500 calc(12px * var(--inv, 1)) var(--ui); color: var(--pencil); white-space: nowrap; }
+    /* Suggestions beside the page */
+    .notes { position: absolute; top: 0; width: 216px; }
+    .notes-head { position: absolute; top: -26px; left: 0; color: rgba(255,255,255,.75); font-size: 13px; font-weight: 500; }
+    .notes-empty { color: rgba(255,255,255,.75); font-size: 13px; margin: 0; }
+    .mnote { position: absolute; left: 0; right: 0; background: var(--paper); color: var(--ink); border-left: 3px solid var(--pencil); border-radius: 0 var(--r-sm) var(--r-sm) 0; box-shadow: 0 8px 20px -10px rgba(0,0,0,.5); font-size: 13px; line-height: 1.35; }
+    .mnote::before { content: ""; position: absolute; left: -23px; top: 12px; width: 20px; border-top: 1.5px dashed var(--pencil); }
+    .mnote button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; cursor: pointer; color: inherit; font: inherit; }
+    .mnote button:hover { background: color-mix(in srgb, var(--pencil) 14%, transparent); }
+    .mnote .act { font-weight: 700; color: var(--pencil-ink); padding-top: 0; }
+    .mnote.warn { border-left-color: var(--over); }
+    .mnote.warn::before { border-top-color: color-mix(in srgb, var(--over) 70%, white); }
+
+    /* ---------- Resume sheet ---------- */
+    .sheet { width: 8.5in; min-height: 11in; background: #fff; color: var(--sheet-ink); box-shadow: 0 1px 0 rgba(0,0,0,.2), 0 18px 40px -12px rgba(0,0,0,.45); font-family: var(--font-family); position: relative; padding: 0.32in 0.5in 0.28in 0.5in; line-height: 1.24; font-size: 10pt; }
+    .sheet h1 { font-size: 2.3em; letter-spacing: .02em; margin: 0; line-height: 1.05; font-weight: 700; color: #141618; }
+    .sheet .tagline { color: var(--theme-color); font-weight: 700; font-size: 10.3pt; letter-spacing: .03em; margin-top: 3px; }
+    .sheet .contact { color: var(--mute); font-size: 0.92em; margin-top: 3px; padding-bottom: 6px; border-bottom: 1.6px solid var(--sheet-ink); }
+    .sheet a { color: var(--theme-color); text-decoration: none; }
+    .sheet .contact b a { font-weight: 700; }
+    .sheet .sum { margin: 7px 0 4px; }
+    .sheet { --accent-rule: color-mix(in srgb, var(--theme-color) 45%, white); }
+    .sheet h2 { font-size: 0.9em; letter-spacing: .08em; color: var(--theme-color); margin: 7px 0 3px; padding-bottom: 2px; border-bottom: 1px solid var(--accent-rule); font-weight: 700; text-transform: uppercase; }
+    .sheet .ht { padding-left: 13px; position: relative; }
+    .sheet .ht::before { content: "›"; position: absolute; left: 1px; color: var(--theme-color); font-weight: 700; }
+    .sheet .proj > b { color: var(--theme-color); }
+
+    /* Layouts */
+    .l-centered .rh, .l-centered .rh .contact { text-align: center; }
+    .l-centered h2 { display: flex; align-items: center; gap: 10px; border-bottom: 0; padding-bottom: 0; }
+    .l-centered h2::before, .l-centered h2::after { content: ""; flex: 1; border-top: 1px solid var(--accent-rule); }
+    .l-banner .rh { margin: calc(-1 * var(--pt)) calc(-1 * var(--ps)) 10px; padding: var(--pt) var(--ps) 14px; background: color-mix(in srgb, var(--theme-color) 82%, black); color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .l-banner .rh h1 { color: #fff; }
+    .l-banner .rh .tagline { color: rgba(255,255,255,.88) !important; }
+    .l-banner .rh .contact { color: rgba(255,255,255,.92); border-bottom: 0; padding-bottom: 0; }
+    .l-banner .rh a { color: #fff; }
+    .l-columns .rbody { display: grid; grid-template-columns: 31% 1fr; gap: 0 0.26in; }
+    .l-columns .rside { border-right: 1px solid var(--accent-rule); padding-right: 0.16in; }
+    .l-columns .rside .sk-row { display: block; margin: 3px 0 5px; }
+    .l-columns .rside .sk-row > b { display: block; }
+    .l-columns .rside .hk { display: block; margin: 2px 0 5px; }
+    .l-columns .rside .hk .r { white-space: normal; padding-left: 13px; }
+    .l-columns .rmain > .sec-head:first-child h2, .l-columns .rside > .sec-head:first-child h2 { margin-top: 2px !important; }
+
+    .layouts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .layout-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 8px 8px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--field); cursor: pointer; font-size: 14px; }
+    .layout-btn svg { width: 54px; height: 70px; }
+    .layout-btn svg .pg { fill: #fff; stroke: var(--line); }
+    .layout-btn svg .ln { fill: #9AA5A1; }
+    .layout-btn svg .ac { fill: var(--theme-color); }
+    .layout-btn[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 700; }
+    .sheet .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 5px; position: relative; }
+    .sheet .row .l b.t { font-size: 1.06em; }
+    .sheet .row .r, .sheet .hk .r { color: var(--mute); font-size: 0.92em; white-space: nowrap; }
+    .sheet .co { color: var(--theme-color); font-weight: 700; }
+    .sheet .sm { color: var(--mute); font-size: 0.92em; }
+    .sheet ul { list-style: none; margin: 2px 0 0; padding: 0; }
+    .sheet li { padding-left: 13px; position: relative; margin: 2px 0; }
+    .sheet li::before { content: "›"; position: absolute; left: 1px; color: var(--theme-color); font-weight: 700; }
+    .sheet .proj { margin-top: 2px; position: relative; }
+    .sheet .proj .sub { color: var(--mute); }
+    .sheet .hk { display: flex; justify-content: space-between; gap: 8px; margin: 1.5px 0; position: relative; }
+    .sheet .sk-row { display: grid; grid-template-columns: var(--sk-w, 132px) 1fr; gap: 14px; margin: 1px 0; position: relative; }
+    .sheet.sk-measure .sk-row > b { white-space: nowrap; }
+    .sheet .cover-meta { margin-top: 24px; margin-bottom: 20px; }
+    .sheet .cover-date { color: var(--mute); margin-bottom: 14px; }
+    .sheet .cover-recipient { font-weight: 700; }
+    .sheet .cover-signoff { margin-top: 24px; white-space: pre-line; }
+
+    /* Editing affordances: blue pencil, like marking a proof */
+    .sheet [contenteditable="true"] { border-radius: 2px; outline: 1px solid transparent; outline-offset: 1px; cursor: text; transition: outline-color .12s, background-color .12s; }
+    .sheet [contenteditable="true"]:hover { outline-color: var(--pencil); }
+    .sheet [contenteditable="true"]:focus { outline: 2px solid var(--pencil); background: rgba(143,211,234,.12); }
+    .item-group { position: relative; }
+    .item-actions { position: absolute; right: 0; bottom: calc(100% + 2px); display: none; gap: 2px; background: #1D2321; padding: 3px; border-radius: 6px; z-index: 6; font-family: var(--ui); }
+    .item-group:hover > .item-actions, .item-group:focus-within > .item-actions { display: flex; }
+    .item-btn { border: 0; background: none; color: #fff; font: 500 12px var(--ui); padding: 3px 8px; border-radius: 4px; cursor: pointer; white-space: nowrap; line-height: 1.3; }
+    .item-btn:hover, .item-btn:focus-visible { background: rgba(255,255,255,.16); }
+    .item-btn.del:hover { background: #B9461A; }
+    .add-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 8px; font: 500 12px var(--ui); color: #5B6662; }
+    .add-chip { font: 500 12px var(--ui); color: #13708F; border: 1px dashed #8FD3EA; background: #fff; border-radius: 4px; padding: 3px 8px; cursor: pointer; }
+    .add-chip:hover, .add-chip:focus-visible { background: rgba(143,211,234,.18); }
+    .sheet.measuring .add-row, .sheet.measuring .item-actions { display: none !important; }
+    .sheet.measuring { min-height: 0 !important; }
+
+    /* Toast */
+    #toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 120px); background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: var(--r-sm); font-weight: 500; box-shadow: 0 10px 30px rgba(0,0,0,.35); opacity: 0; transition: transform .22s, opacity .22s; z-index: 70; max-width: calc(100vw - 32px); }
+    #toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+    /* Import dialog */
+    dialog { border: 0; border-radius: var(--r-md); padding: 0; width: min(520px, calc(100vw - 24px)); background: var(--paper); color: var(--ink); box-shadow: 0 30px 70px -20px rgba(0,0,0,.6); }
+    dialog::backdrop { background: rgba(16,22,20,.6); }
+    .dlg { padding: 22px; }
+    .dlg h2 { margin: 0 0 4px; font-size: 20px; }
+    .dlg p { margin: 0 0 16px; color: var(--ink-soft); }
+    .drop { display: grid; place-items: center; text-align: center; gap: 6px; padding: 28px 16px; border: 2px dashed var(--line); border-radius: var(--r-md); cursor: pointer; background: var(--field); }
+    .drop:hover, .drop.drag, .drop:focus-within { border-color: var(--pencil-ink); background: color-mix(in srgb, var(--pencil) 10%, var(--field)); }
+    .drop b { font-size: 16px; }
+    .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .or { display: flex; align-items: center; gap: 10px; color: var(--ink-soft); margin: 16px 0 10px; font-size: 14px; }
+    .or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+    .dlg textarea { width: 100%; min-height: 110px; padding: 9px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--field); resize: vertical; }
+    .dlg-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .status { min-height: 1.45em; margin-top: 10px; font-weight: 500; }
+    .status.err { color: var(--over); }
+
+    /* Tour */
+    .tour-scrim { position: fixed; inset: 0; z-index: 80; }
+    .tour-hole { position: fixed; z-index: 81; border-radius: var(--r-md); box-shadow: 0 0 0 9999px rgba(16,22,20,.7); outline: 3px solid var(--pencil); outline-offset: 3px; transition: all .28s cubic-bezier(.3,.7,.2,1); pointer-events: none; }
+    .tour-card { position: fixed; z-index: 82; width: min(340px, calc(100vw - 32px)); background: var(--paper); color: var(--ink); border-radius: var(--r-md); padding: 18px 18px 14px; box-shadow: 0 20px 50px -10px rgba(0,0,0,.5); transition: top .28s cubic-bezier(.3,.7,.2,1), left .28s cubic-bezier(.3,.7,.2,1); }
+    .tour-card h3 { margin: 0 0 6px; font-size: 18px; }
+    .tour-card p { margin: 0 0 14px; color: var(--ink-soft); }
+    .tour-foot { display: flex; align-items: center; gap: 8px; }
+    .tour-count { font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; margin-right: auto; }
+    .tour-skip { border: 0; background: none; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px 4px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tour-hole, .tour-card, #toast, .meter > div, .sheet [contenteditable="true"] { transition: none; }
+    }
+
+    /* ---------- G2: layout badges, privacy, start screen, dialogs ---------- */
+    .layout-btn .lname { line-height: 1.2; }
+    .layout-badge { font-size: 11px; font-weight: 500; padding: 1px 8px; border-radius: 99px; white-space: nowrap; }
+    .layout-badge.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+    .layout-badge.warn { color: var(--amber); background: color-mix(in srgb, var(--amber) 14%, transparent); }
+    .privacy { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: transparent; padding: 6px 10px; border-radius: var(--r-sm); cursor: pointer; white-space: nowrap; color: var(--ink); flex: none; }
+    .privacy:hover { border-color: var(--ink-soft); }
+    .privacy.bad { color: var(--over); border-color: var(--over); }
+    .privacy svg { flex: none; }
+    #privacyPop { max-width: 300px; padding: 12px 14px; font-size: 14px; }
+    #privacyPop p { margin: 0 0 8px; }
+    #privacyPop #saved { display: inline; color: var(--ink-soft); font-size: 13px; }
+    @media (max-width: 1060px) { .privacy .lbl { display: none; } .privacy { padding: 6px 8px; } }
+    #toast { display: flex; align-items: center; gap: 4px; }
+    #toast button { margin-left: 10px; border: 1px solid currentColor; background: none; color: inherit; border-radius: var(--r-sm); padding: 3px 10px; cursor: pointer; font: inherit; font-weight: 700; white-space: nowrap; }
+    .start-choices { display: grid; gap: 8px; margin: 16px 0 12px; }
+    .start-choices button { display: block; text-align: left; border: 1px solid var(--line); background: var(--field); border-radius: var(--r-md); padding: 12px 14px; cursor: pointer; color: var(--ink); }
+    .start-choices button:hover { border-color: var(--pencil-ink); }
+    .start-choices b { display: block; font-size: 16px; margin-bottom: 2px; }
+    .start-choices span { color: var(--ink-soft); font-size: 13px; }
+    .tour-link { border: 0; background: none; color: var(--pencil-ink); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 4px 0; font: inherit; }
+    .fine-tune { margin: 4px 0 8px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--field); }
+    .fine-tune summary { cursor: pointer; padding: 8px 12px; font-weight: 700; }
+    .fine-tune .fine-body { padding: 4px 12px 12px; }
+    .check-list { margin: 0 0 12px; padding-left: 20px; }
+    .check-list li { margin-bottom: 8px; }
+    .check-list .fix { margin-left: 8px; border: 0; background: none; color: var(--pencil-ink); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font: inherit; padding: 0; white-space: nowrap; }
+    .pdf-steps { margin: 0 0 4px; padding-left: 20px; }
+    .pdf-steps li { margin-bottom: 4px; }
+    .dlg label.cb { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--ink-soft); font-size: 14px; }
+    .review-dl { margin-top: 18px; }
+    .feedback-link { border: 0; background: none; color: var(--pencil-ink); cursor: pointer; font: inherit; padding: 0; margin-top: 18px; text-decoration: underline; text-underline-offset: 3px; }
+
+    /* ---------- Phones ---------- */
+    @media (max-width: 820px) {
+      .app, .app.panel-closed { grid-template-rows: 56px 1fr 64px; grid-template-columns: 1fr; grid-template-areas: "top" "desk" "rail"; }
+      .rail { flex-direction: row; border-right: 0; border-top: 1px solid var(--line); padding: 4px; overflow-x: auto; }
+      .tool { flex: 0 0 76px; padding: 6px 2px; font-size: 11px; }
+      .panel { position: fixed; left: 0; right: 0; bottom: 64px; max-height: 62vh; border: 0; border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; box-shadow: 0 -12px 30px rgba(0,0,0,.25); z-index: 25; }
+      .doc .what, .saved, .mark span, .fit .label, .long, .shrink-top { display: none; }
+      .short { display: inline; }
+      .top { gap: 6px; padding: 0 10px; }
+      .doc { margin-left: 0; }
+      .fit { padding: 6px 4px; }
+      .btn { padding: 7px 10px; }
+      .stage { margin: 24px auto 48px; }
+      #toast { bottom: 76px; }
+    }
+
+    /* ---------- G3: phones (editing readable, tappable, safe) ---------- */
+    /* Top-bar buttons never shrink: at 844px landscape the "?" was crushed to 11px. */
+    .top .btn, .top .privacy, .top .fit { flex: none; }
+    .dlg-foot { flex-wrap: wrap; }
+    #zoomTool { display: none; }
+    #zoomTool[hidden] { display: none; }
+    #suggBtn, #suggSheet, #suggScrim { display: none; }
+    @media (max-width: 820px) {
+      /* Zoom rail tool (phone layout only; desktop keeps fit-to-width). */
+      #zoomTool { display: flex; }
+      /* In-sheet controls stay a constant screen size via --inv (set in layout()):
+         12px text and 32px minimum height on screen at any sheet scale. The bar is
+         absolutely positioned, so it never changes the measured sheet height. */
+      .item-actions { max-width: calc(100% * var(--inv, 1)); flex-wrap: wrap; }
+      .item-btn { font-size: calc(12px * var(--inv, 1)); padding: calc(4px * var(--inv, 1)) calc(10px * var(--inv, 1)); min-height: calc(32px * var(--inv, 1)); }
+      /* In-flow add chips: same counter-scale so they stay tappable. They sit below
+         the measured content and never print, so the extra visual length is harmless. */
+      .add-row { font-size: calc(12px * var(--inv, 1)); gap: calc(6px * var(--inv, 1)); }
+      .add-chip { font-size: calc(12px * var(--inv, 1)); padding: calc(4px * var(--inv, 1)) calc(10px * var(--inv, 1)); min-height: calc(32px * var(--inv, 1)); display: inline-flex; align-items: center; }
+      /* 44px tap targets for chrome (in-sheet buttons stay 32px per above). */
+      .btn, .menu button, .menu a, .doc, .privacy { min-height: 44px; }
+      /* The rail always paints above the bottom sheet, so viewport-unit drift
+         between them can never cover a rail tool (the tools also toggle). */
+      .rail { position: relative; z-index: 30; }
+      .menu button, .menu a { align-items: center; }
+      .chip { min-height: 44px; display: inline-flex; align-items: center; }
+      .seg-btn { min-height: 44px; min-width: 44px; }
+      .sec-list .ib { width: 44px; height: 44px; }
+      .sec-list .vis { min-height: 44px; }
+      .close { min-height: 44px; min-width: 44px; }
+      .tour-skip { min-height: 44px; }
+      .tour-card .btn { min-height: 44px; }
+      #toast button { min-height: 44px; }
+      .swatch { min-height: 44px; }
+      .fine-tune summary { padding-top: 12px; padding-bottom: 12px; }
+      .checks input { width: 22px; height: 22px; }
+      .fit { min-height: 44px; }
+      /* iOS Safari zooms the page on focus of any input under 16px. */
+      .field input[type="text"], .field select, .field textarea, .dlg textarea { font-size: 16px; }
+      /* Safe areas: rail, sheet, toast and floating buttons clear the home bar. */
+      .rail { padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); }
+      .panel { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+      #toast { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+      /* Suggestions entry point + bottom sheet (phone only; hidden when empty). */
+      #suggBtn { display: inline-flex; position: fixed; left: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 20; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 10px 14px; min-height: 44px; border-radius: 99px; box-shadow: 0 10px 26px -8px rgba(0,0,0,.45); cursor: pointer; font: inherit; font-weight: 700; }
+      #suggBtn[hidden] { display: none; }
+      #suggScrim { display: block; position: fixed; inset: 0; z-index: 24; background: transparent; border: 0; padding: 0; }
+      #suggScrim[hidden] { display: none; }
+      #suggSheet { display: block; position: fixed; left: 8px; right: 8px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 26; max-height: 52vh; overflow-y: auto; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: 0 -12px 30px rgba(0,0,0,.35); padding: 6px; }
+      #suggSheet[hidden] { display: none; }
+      #suggSheet .sugg-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px 4px; }
+      #suggSheet .sugg-head h2 { font-size: 16px; margin: 0; flex: 1; }
+      #suggSheet .sugg-close { border: 0; background: none; cursor: pointer; font-size: 24px; line-height: 1; color: var(--ink-soft); padding: 6px 12px; min-height: 44px; min-width: 44px; border-radius: var(--r-sm); }
+      #suggSheet .sugg-close:hover { color: var(--ink); }
+      #suggSheet ul { list-style: none; margin: 0; padding: 0 0 6px; }
+      #suggSheet .snote { display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; border: 0; border-left: 3px solid var(--pencil); background: none; padding: 12px 10px; min-height: 44px; cursor: pointer; color: inherit; font: inherit; border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+      #suggSheet .snote:hover { background: color-mix(in srgb, var(--pencil) 14%, transparent); }
+      #suggSheet .snote.warn { border-left-color: var(--over); }
+      #suggSheet .snote .go { flex: 1; }
+      #suggSheet .snote .act { font-weight: 700; color: var(--pencil-ink); white-space: nowrap; }
+    }
+
+    /* ---------- Print: only the sheet ---------- */
+    @media print {
+      @page { size: letter; margin: 0; }
+      html, body { height: auto; background: #fff !important; }
+      .top, .rail, .panel, .banner, .notes, .page-end, .add-row, .item-actions, #toast, #tour, dialog, .menu { display: none !important; }
+      .app { display: block; height: auto; }
+      .desk { overflow: visible; background: none !important; }
+      .stage { margin: 0 !important; width: auto !important; height: auto !important; }
+      .scaler { transform: none !important; }
+      .sheet { box-shadow: none !important; min-height: 0 !important; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+      .sheet h2, .sheet .sec-head, .sheet .row, .sheet .proj { break-after: avoid; page-break-after: avoid; }
+      .sheet li, .sheet .hk, .sheet .sk-row, .sheet .sum, .sheet .row, .sheet .proj { break-inside: avoid; page-break-inside: avoid; }
+      .sheet [contenteditable="true"] { outline: none !important; background: none !important; }
+    }
+  </style>
+  <style id="pageRules"></style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="top">
+    <div class="mark">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6V2h4M14 2h4v4M18 14v4h-4M6 18H2v-4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <span>Resume Studio</span>
+    </div>
+    <button class="doc" id="docBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="docMenu" title="Switch, import or manage resumes">
+      <span class="who" id="docWho">Resume</span>
+      <span class="what" id="docWhat"></span>
+      <span class="tag" id="docTag" hidden>Sample</span>
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+    </button>
+    <div class="spacer"></div>
+    <button class="fit ok" id="fitChip" title="Open Design at Page limit"><span class="dot"></span><span class="label" id="fitLabel">Fits on 1 page</span></button>
+    <button class="btn small shrink-top" id="shrinkTop" hidden>Shrink to fit</button>
+    <button class="privacy" id="privacyBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="privacyPop" title="Private: everything stays in this browser"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5 2v4c0 3.2-2.2 5.6-5 7-2.8-1.4-5-3.8-5-7v-4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="lbl" id="privacyLabel">Private</span></button>
+    <div class="menu" id="privacyPop" role="dialog" aria-label="Privacy" hidden>
+      <p>Everything you type stays in this browser. Nothing is uploaded, and there's no account. Your work saves as you type.</p>
+      <span class="saved" id="saved">Saved in this browser</span>
+    </div>
+    <button class="btn top-act" id="importBtn" aria-label="Import a resume" title="Import a resume from PDF, Word or text"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2M4.5 5.5L8 2l3.5 3.5M2.5 10v3.5h11V10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Import</span></button>
+    <a class="btn top-act" id="guideBtn" href="playbook.html" target="_blank" rel="noopener" aria-label="Free career guide (opens in a new tab)" title="Free career guide: how to write, tailor and send your resume"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5C6.6 2.6 4.6 2.3 2 2.5v10c2.6-.2 4.6.1 6 1 1.4-.9 3.4-1.2 6-1v-10c-2.6-.2-4.6.1-6 1zM8 3.5v10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="lbl">Free career guide</span></a>
+    <button class="btn help" id="helpBtn" aria-label="Show the tour" title="Show the tour">?</button>
+    <button class="btn" id="moreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu" aria-label="More options"><span class="long">More</span><span class="short" aria-hidden="true">•••</span></button>
+    <button class="btn primary" id="downloadBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="dlMenu">Download<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+    <div class="menu" id="dlMenu" role="menu" hidden>
+      <button role="menuitem" class="opt" data-act="pdf"><b>PDF</b><span class="desc">Best for applying. Prints to a PDF file.</span></button>
+      <button role="menuitem" class="opt" data-act="docx"><b>Word (.docx)</b><span class="desc">When a job site asks for a Word file, or to keep editing in Word or Google Docs.</span></button>
+      <button role="menuitem" class="opt" data-act="txt"><b>Plain text (.txt)</b><span class="desc">For pasting into online application forms.</span></button>
+      <button role="menuitem" class="opt" data-act="markdown"><b>Markdown (.md)</b><span class="desc">For GitHub, Notion and other Markdown tools.</span></button>
+      <hr>
+      <button role="menuitem" class="opt" data-act="json"><b>Backup (.json)</b><span class="desc">Move your resumes to another browser with Import.</span></button>
+    </div>
+
+    <div class="menu" id="docMenu" role="menu" hidden></div>
+    <div class="menu" id="moreMenu" role="menu" hidden>
+      <button role="menuitem" data-act="import">Import a resume or backup…</button>
+      <button role="menuitem" data-act="plain">Plain text preview</button>
+      <hr>
+      <a role="menuitem" href="playbook.html" target="_blank" rel="noopener">Open the career guide</a>
+      <button role="menuitem" data-act="tour">Replay the tour</button>
+      <button role="menuitem" data-act="feedback" data-feedback hidden>Suggest a feature</button>
+      <a role="menuitem" href="https://github.com/tatinc23/resume-studio" target="_blank" rel="noopener">Source code on GitHub</a>
+      <hr>
+      <button role="menuitem" data-act="restore" class="danger">Restore the sample resumes…</button>
+    </div>
+  </header>
+
+  <nav class="rail" id="rail" aria-label="Tools">
+    <button class="tool" aria-pressed="false" data-tool="write"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></svg>Write</button>
+    <button class="tool" aria-pressed="false" data-tool="design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18c1 0 1.5-.8 1.5-1.5 0-1.3-1-1.5-1-2.5s.8-1.5 2-1.5H17a4 4 0 004-4c0-4.4-4-8.5-9-8.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/></svg>Design</button>
+    <button class="tool" aria-pressed="false" data-tool="review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L6.5 5M3.5 12l1.2 1.2 1.8-2.2M3.5 18l1.2 1.2 1.8-2.2"/></svg>Review</button>
+    <button class="tool" id="zoomTool" aria-pressed="false" aria-label="Zoom in for readable editing" title="Zoom in for readable editing"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21M8.5 11h5M11 8.5v5"/></svg><span id="zoomLabel">Zoom in</span></button>
+  </nav>
+
+  <aside class="panel" id="panel">
+
+    <section class="pane" data-pane="write" aria-labelledby="h-write" hidden>
+      <div class="panel-head"><h2 id="h-write">Write</h2><button class="close" aria-label="Close panel">×</button></div>
+      <p class="lede">Answer three questions to turn what you did into a strong bullet.</p>
+      <div class="field">
+        <label for="xyzX">What did you achieve?</label>
+        <span class="hint">Start with a verb: Cut, Grew, Launched.</span>
+        <input type="text" id="xyzX" placeholder="Cut customer onboarding time">
+      </div>
+      <div class="field">
+        <label for="xyzY">How much, or how fast?</label>
+        <span class="hint">A number makes it believable.</span>
+        <input type="text" id="xyzY" placeholder="from 14 days to 4">
+      </div>
+      <div class="field">
+        <label for="xyzZ">How did you do it?</label>
+        <span class="hint">Start with “by”.</span>
+        <input type="text" id="xyzZ" placeholder="by rewriting the setup guides and adding self-serve videos">
+      </div>
+      <div class="result empty" id="xyzResult" aria-live="polite">Your bullet appears here as you type.</div>
+      <div class="field">
+        <label for="xyzTarget">Add it under</label>
+        <select id="xyzTarget"></select>
+      </div>
+      <div class="stack">
+        <button class="btn primary" id="xyzAdd">Add bullet to resume</button>
+        <button class="btn" id="xyzCopy">Copy bullet</button>
+      </div>
+      <h3>Need an example?</h3>
+      <div class="field">
+        <label class="sr-only" for="xyzExample">Fill in an example</label>
+        <select id="xyzExample">
+          <option value="">Fill in an example for…</option>
+          <option value="tech">Engineering</option>
+          <option value="sales">Sales</option>
+          <option value="product">Product</option>
+          <option value="marketing">Marketing</option>
+          <option value="ops">Operations and customer success</option>
+        </select>
+      </div>
+      <p class="note">This follows the “accomplished X, measured by Y, by doing Z” formula many recruiters look for.</p>
+      <h3>Strong verbs</h3>
+      <button class="btn small" id="verbsToggle" aria-expanded="false" aria-controls="verbGroups">Show strong verbs</button>
+      <div id="verbGroups" hidden></div>
+    </section>
+
+    <section class="pane" data-pane="design" aria-labelledby="h-design" hidden>
+      <div class="panel-head"><h2 id="h-design">Design</h2><button class="close" aria-label="Close panel">×</button></div>
+      <p class="lede">Choose how your resume looks on the page and in print.</p>
+      <h3 id="h-layout">Layout</h3>
+      <div class="layouts" role="group" aria-labelledby="h-layout" id="layouts"></div>
+      <p class="note" id="layoutNote" hidden>Some job sites read two columns out of order, so use another layout when you apply online.</p>
+      <div id="secBlock">
+        <h3 id="h-sections">Sections</h3>
+        <p class="note" style="margin:0 0 8px">Change the order, or hide a section without deleting what's in it.</p>
+        <ul class="sec-list" id="secList" aria-labelledby="h-sections"></ul>
+        <p class="note" id="secColsNote" hidden>In the Columns layout, Education, Awards and Skills stay in the side column.</p>
+      </div>
+      <div class="seg" id="pageSeg" role="group" aria-labelledby="h-pages" style="margin-top:22px"><span class="seg-label" id="h-pages">Page limit</span><button class="seg-btn" data-pages="1" aria-pressed="true">1 page</button><button class="seg-btn" data-pages="2" aria-pressed="false">2 pages</button></div>
+      <p class="fit-text" id="fitText" aria-live="polite"></p>
+      <div class="meter" id="fitMeter"><div></div></div>
+      <div class="stack" style="margin:14px 0 22px">
+        <button class="btn primary" id="shrinkBtn">Shrink to fit</button>
+        <button class="btn" id="resetSpacing">Reset spacing</button>
+      </div>
+      <details class="fine-tune" id="fineTune">
+        <summary>Fine-tune spacing</summary>
+        <div class="fine-body">
+          <div class="slider"><div class="row"><label for="inputFontSize">Text size</label><output id="valFontSize" for="inputFontSize"></output></div><input type="range" id="inputFontSize" min="8.5" max="12" step="0.25"></div>
+          <div class="slider"><div class="row"><label for="inputLineHeight">Line spacing</label><output id="valLineHeight" for="inputLineHeight"></output></div><input type="range" id="inputLineHeight" min="1.1" max="1.5" step="0.01"></div>
+          <div class="slider"><div class="row"><label for="inputH2Margin">Space above sections</label><output id="valH2Margin" for="inputH2Margin"></output></div><input type="range" id="inputH2Margin" min="3" max="14" step="1"></div>
+          <div class="slider"><div class="row"><label for="inputLiMargin">Space between bullets</label><output id="valLiMargin" for="inputLiMargin"></output></div><input type="range" id="inputLiMargin" min="0.5" max="5" step="0.5"></div>
+          <div class="slider"><div class="row"><label for="inputPageMargin">Top &amp; bottom margins</label><output id="valPageMargin" for="inputPageMargin"></output></div><input type="range" id="inputPageMargin" min="0.2" max="0.75" step="0.02"></div>
+          <div class="slider"><div class="row"><label for="inputSideMargin">Side margins</label><output id="valSideMargin" for="inputSideMargin"></output></div><input type="range" id="inputSideMargin" min="0.3" max="1" step="0.05"></div>
+        </div>
+      </details>
+      <h3 id="h-accent">Accent color</h3>
+      <div class="swatches" role="group" aria-labelledby="h-accent" id="swatches"></div>
+      <h3>Typeface</h3>
+      <div class="field">
+        <label class="sr-only" for="fontSelect">Typeface</label>
+        <select id="fontSelect">
+          <option value='"Liberation Sans", Arial, Helvetica, sans-serif'>Arial (plain and widely used)</option>
+          <option value="'Inter', -apple-system, BlinkMacSystemFont, sans-serif">Inter (modern)</option>
+          <option value="'Merriweather', Georgia, serif">Merriweather (classic serif)</option>
+          <option value="'JetBrains Mono', Courier, monospace">JetBrains Mono (technical)</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="review" aria-labelledby="h-review" hidden>
+      <div class="panel-head"><h2 id="h-review">Review</h2><button class="close" aria-label="Close panel">×</button></div>
+      <p class="lede">Check your resume before you download it.</p>
+      <h3>Final check</h3>
+      <ul class="checks" id="checks"></ul>
+      <h3>Match a job</h3>
+      <p class="note" style="margin:0 0 8px">Paste a job post to see which of its key words your resume already uses.</p>
+      <div class="field">
+        <label for="jobDesc">Job post</label>
+        <textarea id="jobDesc" placeholder="Paste the whole job post here, including requirements and tools."></textarea>
+      </div>
+      <button class="btn primary block" id="matchBtn">Compare with my resume</button>
+      <div id="matchOut" hidden>
+        <p class="fit-text" id="matchSummary" style="margin-top:18px"></p>
+        <div class="meter" id="matchMeter"><div></div></div>
+        <h3>Missing from your resume</h3>
+        <p class="note">Only add words that are true for you. Click one to copy it.</p>
+        <div class="chips" id="missingChips"></div>
+        <h3>Already there</h3>
+        <div class="chips" id="matchedChips"></div>
+      </div>
+      <h3>What job sites read</h3>
+      <p class="note" style="margin:0 0 10px">Applicant tracking systems pull the text out of your resume before a person reads it. See that text for yourself.</p>
+      <button class="btn block" id="plainBtn">See it as plain text</button>
+      <div><button class="feedback-link" id="feedbackLink" data-feedback hidden>Suggest a feature</button></div>
+      <button class="btn primary block review-dl" id="reviewDownload">Download</button>
+      <p class="note" style="margin-top:18px"><a href="playbook.html" target="_blank" rel="noopener">Read the full career guide</a></p>
+    </section>
+  </aside>
+
+  <main class="desk" id="desk">
+    <div class="banner" id="banner" role="status" hidden>
+      <p id="bannerText"></p>
+      <button class="btn small" id="bannerClose">Got it</button>
+    </div>
+    <div class="stage" id="stage">
+      <div class="scaler" id="scaler">
+        <article class="sheet" id="resumeSheet" aria-label="Your resume. Click any text to edit it."></article>
+        <div class="page-end" id="pageEnd1"><span>End of page 1</span></div>
+        <div class="page-end" id="pageEnd2" hidden><span>End of page 2</span></div>
+      </div>
+      <aside class="notes" id="notes" aria-label="Suggestions" hidden>
+        <div class="notes-head">Suggestions</div>
+        <div id="notesList"></div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<dialog id="plainDlg" aria-labelledby="plainTitle">
+  <form method="dialog" class="dlg">
+    <h2 id="plainTitle">Your resume as plain text</h2>
+    <p>This is the text a job site's system works from, in order. If something is missing or out of place here, fix it on the page.</p>
+    <p class="note" id="plainColsNote" hidden style="margin:-6px 0 12px">You're using the Columns layout. Some systems read straight across both columns and mix them up, so they may see a messier version than this.</p>
+    <pre class="plain-pre" id="plainPre" tabindex="0"></pre>
+    <div class="dlg-foot">
+      <button class="btn" type="button" id="plainCopy">Copy text</button>
+      <button class="btn" type="button" id="plainDownload">Download .txt</button>
+      <button class="btn primary" value="close">Close</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="importDlg" aria-labelledby="importTitle">
+  <form method="dialog" class="dlg" id="importForm">
+    <h2 id="importTitle">Import your resume</h2>
+    <p>Choose a PDF, Word (.docx) or text file, or a Resume Studio backup. It's read in this browser and never uploaded.</p>
+    <label class="drop" id="dropZone">
+      <input type="file" id="importFile" accept=".pdf,.docx,.txt,.md,.json,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,application/json">
+      <b>Choose a file</b>
+      <span class="note">or drop it here. PDF, Word, text or .json</span>
+    </label>
+    <div class="or">or paste the text</div>
+    <label class="sr-only" for="importText">Resume text</label>
+    <textarea id="importText" placeholder="Paste your resume text here"></textarea>
+    <div class="status" id="importStatus" role="status" aria-live="polite"></div>
+    <div class="dlg-foot">
+      <button class="btn" value="cancel" id="importCancel">Cancel</button>
+      <button class="btn primary" type="button" id="importTextBtn">Import pasted text</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="startDlg" aria-labelledby="startTitle">
+  <div class="dlg">
+    <h2 id="startTitle">Make your resume</h2>
+    <p>Free. No account. Everything stays in your browser.</p>
+    <div class="start-choices">
+      <button data-start="import"><b>Import my resume</b><span>Your PDF, Word or text file, edited in this browser.</span></button>
+      <button data-start="blank"><b>Start from scratch</b><span>A clean page with prompts for each section.</span></button>
+      <button data-start="sample"><b>Look at a sample</b><span>See how a finished resume looks, then make it yours.</span></button>
+    </div>
+    <button class="tour-link" id="startTour">Take a quick tour</button>
+  </div>
+</dialog>
+
+<dialog id="pdfDlg" aria-labelledby="pdfTitle">
+  <form method="dialog" class="dlg">
+    <h2 id="pdfTitle">Save as a PDF</h2>
+    <ol class="pdf-steps" id="pdfSteps">
+      <li>Set Destination (or Printer) to Save as PDF.</li>
+      <li>Under More settings, turn off Headers and footers.</li>
+    </ol>
+    <label class="cb"><input type="checkbox" id="pdfTipOff"> Don't show this again</label>
+    <div class="dlg-foot">
+      <button class="btn" value="cancel">Cancel</button>
+      <button class="btn primary" id="pdfGo" value="default">Open print window</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="preDlg" aria-labelledby="preTitle">
+  <div class="dlg">
+    <h2 id="preTitle">Before you download</h2>
+    <ul class="check-list" id="preList"></ul>
+    <div class="dlg-foot">
+      <button class="btn" id="preCancel">Cancel</button>
+      <button class="btn primary" id="preAnyway">Download anyway</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="feedbackDlg" aria-labelledby="fbTitle">
+  <div class="dlg">
+    <h2 id="fbTitle">Suggest a feature</h2>
+    <div class="field">
+      <label for="feedbackText">What would make Resume Studio better for you?</label>
+      <textarea id="feedbackText"></textarea>
+    </div>
+    <p class="note">This opens GitHub, where ideas are posted publicly so others can add to them. You'll need a free GitHub account.</p>
+    <div class="dlg-foot">
+      <button class="btn" id="fbCancel">Cancel</button>
+      <button class="btn primary" id="fbGo">Continue to GitHub</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="tour" hidden>
+  <div class="tour-scrim"></div>
+  <div class="tour-hole" id="tourHole"></div>
+  <div class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourTitle" aria-describedby="tourBody">
+    <h3 id="tourTitle"></h3>
+    <p id="tourBody"></p>
+    <div class="tour-foot">
+      <span class="tour-count" id="tourCount"></span>
+      <button class="tour-skip" id="tourSkip">Skip tour</button>
+      <button class="btn" id="tourBack">Back</button>
+      <button class="btn primary" id="tourNext">Next</button>
+    </div>
+  </div>
+</div>
+
+<button id="suggBtn" hidden></button>
+<button id="suggScrim" hidden aria-label="Close suggestions" tabindex="-1"></button>
+<div id="suggSheet" role="dialog" aria-label="Suggestions" hidden>
+  <div class="sugg-head"><h2>Suggestions</h2><button class="sugg-close" aria-label="Close suggestions">×</button></div>
+  <ul id="suggList"></ul>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Sample resumes. Every person here is fictional. */
+    const BUILTIN_PRESETS = [
+      {
+        id: "software-ai-engineer",
+        name: "Engineering: Senior AI & Software Engineer",
+        type: "resume",
+        header: {
+          name: "ALEX MORGAN",
+          tagline: "SENIOR AI & FULL-STACK ENGINEER · MULTI-AGENT SYSTEMS",
+          location: "San Francisco, CA",
+          email: "alex.morgan@example.com",
+          website: "alexmorgan.dev",
+          websiteUrl: "https://alexmorgan.dev",
+          linkedin: "linkedin.com/in/alexmorgan",
+          linkedinUrl: "https://linkedin.com",
+          github: "github.com/alexmorgan",
+          githubUrl: "https://github.com"
+        },
+        summary: "<b>Senior Software & AI Engineer with 6+ years of experience</b> architecting distributed multi-agent systems and real-time interaction workflows. Proven record of cutting cloud compute latency by 45% and leading cross-functional squads to ship production AI platforms serving over 300,000 active users.",
+        experience: [
+          {
+            role: "Lead AI Systems Engineer",
+            company: "Apex Neural Labs",
+            companySubtitle: "",
+            meta: "2024 – Present · San Francisco, CA",
+            bullets: [
+              "Architected and deployed a multi-tenant retrieval-augmented generation (RAG) platform handling <b>12M daily requests</b> with sub-80ms p99 latency on Cloudflare Workers and PostgreSQL.",
+              "Spearheaded migration to serverless edge architecture, cutting infrastructure expenses by <b>38% ($52k/year savings)</b>.",
+              "Designed resilient human-in-the-loop approval workflows with automated fallback routing across Claude, GPT-4, and open-source models."
+            ]
+          },
+          {
+            role: "Full-Stack Engineer",
+            company: "Hyperion Cloud Systems",
+            companySubtitle: "",
+            meta: "2021 – 2024 · Remote",
+            bullets: [
+              "Built interactive real-time workspaces in React, TypeScript, and WebSockets used by 45,000+ monthly enterprise operators.",
+              "Authored core REST and GraphQL API services maintaining 99.98% uptime and 95% automated test coverage."
+            ]
+          }
+        ],
+        selectedProjects: [
+          {
+            title: "AgentMesh",
+            subtitle: "— Open-source distributed agent orchestration framework · Python & Rust",
+            linkText: "github.com/alexmorgan/agentmesh",
+            linkUrl: "https://github.com",
+            bullets: [
+              "Earned 2,800+ GitHub stars; enables autonomous agents to coordinate tool execution via Model Context Protocol (MCP).",
+              "Implemented zero-copy serialization in Rust to boost concurrent inter-agent communication throughput by 4x."
+            ]
+          }
+        ],
+        hackathons: [
+          { title: "<b>OpenAI Build Sprint</b> — 1st Place Autonomous Agents Track", meta: "San Francisco · 2026" },
+          { title: "<b>Cloudflare Global Hackathon</b> — Best Full-Stack Edge Project", meta: "Online · 2025" }
+        ],
+        skills: [
+          { category: "Languages & Frameworks", items: "TypeScript · Python · Go · Rust · React · Next.js · Node.js · GraphQL" },
+          { category: "AI & Distributed Systems", items: "MCP · RAG · Vector Databases (Pinecone, ChromaDB) · LangChain · LiveKit · WebSockets" },
+          { category: "Cloud & Infrastructure", items: "Cloudflare (Workers, D1, KV) · AWS · Docker · Kubernetes · PostgreSQL · Redis · CI/CD" }
+        ],
+        styling: {
+          fontSize: 10,
+          lineHeight: 1.24,
+          themeColor: "#a97f17",
+          fontFamily: '"Liberation Sans", Arial, Helvetica, sans-serif',
+          tagSize: 10.3,
+          h2MarginTop: 7,
+          h2MarginBottom: 3,
+          rowMarginTop: 5,
+          liMargin: 2,
+          marginTop: 0.32,
+          marginBottom: 0.28,
+          marginSide: 0.5
+        }
+      },
+      {
+        id: "b2b-sales-ae",
+        name: "Sales: Senior Account Executive / B2B Sales",
+        type: "resume",
+        header: {
+          name: "TAYLOR BROOKS",
+          tagline: "SENIOR ACCOUNT EXECUTIVE · B2B SAAS · MID-MARKET & ENTERPRISE",
+          location: "Austin, TX",
+          email: "taylor.brooks@example.com",
+          website: "taylorbrooks.sales",
+          websiteUrl: "https://taylorbrooks.sales",
+          linkedin: "linkedin.com/in/taylorbrooks",
+          linkedinUrl: "https://linkedin.com",
+          github: ""
+        },
+        summary: "<b>Results-driven B2B Enterprise Account Executive with 7+ years of experience</b> closing complex, multi-stakeholder technical sales cycles. Consistently exceeded annual quota (average 132% attainment), generating over $8.4M in cumulative net-new ARR across SaaS, cloud infrastructure, and enterprise workflows.",
+        experience: [
+          {
+            role: "Senior Enterprise Account Executive",
+            company: "Vanguard Cloud Solutions",
+            companySubtitle: "",
+            meta: "2023 – Present · Austin, TX",
+            bullets: [
+              "Exceeded 2025 revenue quota by <b>138% ($2.4M ARR closed)</b> by prospecting and closing 14 mid-market and enterprise logos across FinTech and HealthTech sectors.",
+              "Shortened average enterprise sales cycle from 120 days to 74 days by instituting a consultative discovery framework and technical proof-of-concept (POC) alignment rubric.",
+              "Maintained a 42% win rate on competitive bake-offs against legacy category incumbents."
+            ]
+          },
+          {
+            role: "Mid-Market Account Executive",
+            company: "SyncWave Software",
+            companySubtitle: "",
+            meta: "2020 – 2023 · Denver, CO",
+            bullets: [
+              "Achieved President’s Club recognition (top 3% of sales organization) for 3 consecutive years with average quota attainment of 126%.",
+              "Expanded average deal size by 35% through value-based multi-product pitching, adding automated security and analytics add-ons to 65% of initial contracts.",
+              "Partnered closely with Solutions Engineering and Customer Success to ensure zero first-year churn on closed accounts."
+            ]
+          }
+        ],
+        selectedProjects: [
+          {
+            title: "Outbound Multi-Touch Playbook",
+            subtitle: "— High-converting email & phone cadences for C-level buyers",
+            linkText: "",
+            linkUrl: "",
+            bullets: [
+              "Designed automated persona-specific outreach sequence that increased outbound cold meeting book rate from 3.2% to 8.7% across a 12-person sales team."
+            ]
+          }
+        ],
+        hackathons: [
+          { title: "<b>President's Club Winner</b> — Vanguard Cloud Solutions", meta: "2024, 2025" },
+          { title: "<b>Top Outbound Pipeline Generator</b> — SyncWave", meta: "2022" }
+        ],
+        skills: [
+          { category: "Sales Methodology", items: "MEDDPICC · Command of the Message · Challenger Sale · Consultative Selling · Value-Based Negotiation" },
+          { category: "Sales Stack", items: "Salesforce CRM · HubSpot · Outreach.io · Apollo · Gong.io · ZoomInfo · LinkedIn Sales Navigator" },
+          { category: "Domain Expertise", items: "Enterprise SaaS · Cloud Infrastructure · Contract Negotiation · Multi-Year Agreements · Pipeline Forecasting" }
+        ],
+        styling: {
+          fontSize: 10,
+          lineHeight: 1.26,
+          themeColor: "#2563eb",
+          fontFamily: '"Liberation Sans", Arial, Helvetica, sans-serif',
+          tagSize: 10.3,
+          h2MarginTop: 7,
+          h2MarginBottom: 3,
+          rowMarginTop: 5,
+          liMargin: 2,
+          marginTop: 0.32,
+          marginBottom: 0.28,
+          marginSide: 0.5
+        }
+      },
+      {
+        id: "product-manager",
+        name: "Product: Lead Product Manager / Technical PM",
+        type: "resume",
+        header: {
+          name: "JORDAN TAYLOR",
+          tagline: "LEAD PRODUCT MANAGER · AI PRODUCTS · PLATFORM & UX",
+          location: "New York, NY",
+          email: "jordan.taylor@example.com",
+          website: "jordantaylor.pm",
+          websiteUrl: "https://jordantaylor.pm",
+          linkedin: "linkedin.com/in/jordantaylor",
+          linkedinUrl: "https://linkedin.com",
+          github: ""
+        },
+        summary: "<b>Customer-obsessed Product Leader with 6+ years of experience</b> driving end-to-end strategy, roadmap execution, and product-led growth for AI and consumer-facing applications. Spearheaded product initiatives resulting in a 45% increase in core user retention and $3.5M in annual incremental revenue.",
+        experience: [
+          {
+            role: "Lead Product Manager",
+            company: "Loomis Interactive",
+            companySubtitle: "",
+            meta: "2023 – Present · New York, NY",
+            bullets: [
+              "Owned the zero-to-one product roadmap for an AI-assisted search and discovery interface, scaling from beta to <b>280k monthly active users (MAU)</b> in 9 months.",
+              "Conducted 80+ customer discovery interviews to synthesize core friction points, leading to a redesigned onboarding flow that improved 14-day retention by <b>34%</b>.",
+              "Partnered directly with design and engineering leads in bi-weekly sprints to launch 18 major product releases with zero critical rollbacks."
+            ]
+          },
+          {
+            role: "Product Manager",
+            company: "Beacon FinTech",
+            companySubtitle: "",
+            meta: "2020 – 2023 · Boston, MA",
+            bullets: [
+              "Launched self-serve checkout and automated invoicing module driving <b>$1.8M in annualized GMV</b> within the first 6 months of release.",
+              "Established quantitative product analytics framework in Mixpanel and Amplitude, empowering leadership with real-time cohort tracking and feature adoption telemetry."
+            ]
+          }
+        ],
+        selectedProjects: [
+          {
+            title: "AI Workspace Assistant",
+            subtitle: "— Internal agentic co-pilot for customer operations",
+            linkText: "",
+            linkUrl: "",
+            bullets: [
+              "Defined PRD and user stories for internal support assistant that automated 40% of tier-1 support ticket resolution, saving an estimated 250 engineer-hours per quarter."
+            ]
+          }
+        ],
+        hackathons: [
+          { title: "<b>Product Excellence Award</b> — Loomis Interactive", meta: "2025" }
+        ],
+        skills: [
+          { category: "Product Strategy", items: "Zero-to-One Product Discovery · PRD Writing · Agile/Scrum · OKRs · User Journey Mapping · Pricing Strategy" },
+          { category: "Analytics & Research", items: "Amplitude · Mixpanel · Google Analytics · FullStory · SQL · A/B Experimentation · User Testing" },
+          { category: "Design & Tools", items: "Figma · Jira · Linear · Notion · Roadmapping · Customer Interviewing" }
+        ],
+        styling: {
+          fontSize: 10,
+          lineHeight: 1.25,
+          themeColor: "#059669",
+          fontFamily: '"Liberation Sans", Arial, Helvetica, sans-serif',
+          tagSize: 10.3,
+          h2MarginTop: 7,
+          h2MarginBottom: 3,
+          rowMarginTop: 5,
+          liMargin: 2,
+          marginTop: 0.32,
+          marginBottom: 0.28,
+          marginSide: 0.5
+        }
+      },
+      {
+        id: "growth-marketing",
+        name: "Marketing: Growth & Digital Marketing Lead",
+        type: "resume",
+        header: {
+          name: "MORGAN VANCE",
+          tagline: "GROWTH MARKETING LEAD · DEMAND GENERATION · PERFORMANCE",
+          location: "Chicago, IL",
+          email: "morgan.vance@example.com",
+          website: "morganvance.co",
+          websiteUrl: "https://morganvance.co",
+          linkedin: "linkedin.com/in/morganvance",
+          linkedinUrl: "https://linkedin.com",
+          github: ""
+        },
+        summary: "<b>Data-driven Growth Marketer with 5+ years of experience</b> scaling multi-channel acquisition funnels across paid media, SEO, content, and lifecycle email automation. Scaled monthly organic traffic from 30k to 350k sessions while maintaining a sub-$45 customer acquisition cost (CAC).",
+        experience: [
+          {
+            role: "Head of Growth & Demand Gen",
+            company: "Catalyst Commerce",
+            companySubtitle: "",
+            meta: "2023 – Present · Chicago, IL",
+            bullets: [
+              "Managed <b>$1.4M annual performance marketing budget</b> across Meta, Google Search, LinkedIn Ads, and YouTube, delivering a <b>3.8x blended return on ad spend (ROAS)</b>.",
+              "Architected 6 automated lifecycle email nurture sequences in Klaviyo, increasing lead-to-opportunity conversion by <b>28%</b> within 60 days.",
+              "Spearheaded SEO keyword cluster overhaul that drove 12 high-intent product terms to Google Page 1, boosting organic signups by 140%."
+            ]
+          },
+          {
+            role: "Performance Marketing Manager",
+            company: "Elevate Media",
+            companySubtitle: "",
+            meta: "2021 – 2023 · Remote",
+            bullets: [
+              "Conducted 120+ weekly A/B landing page and creative copy experiments in Webflow and Optimizely, increasing average page conversion from 2.8% to 5.4%.",
+              "Implemented multi-touch attribution model in HubSpot to clarify channel-by-channel ROI and eliminate $120k in underperforming ad spend."
+            ]
+          }
+        ],
+        selectedProjects: [
+          {
+            title: "Viral Creator Affiliate Program",
+            subtitle: "— Performance-based partner growth engine",
+            linkText: "",
+            linkUrl: "",
+            bullets: [
+              "Onboarded 75 niche industry influencers generating $420k in tracked first-year affiliate revenue at 15% lower CAC than paid social."
+            ]
+          }
+        ],
+        hackathons: [
+          { title: "<b>Best Growth Campaign</b> — Digital Marketing Summit", meta: "2024" }
+        ],
+        skills: [
+          { category: "Acquisition Channels", items: "Paid Search (Google Ads) · Paid Social (Meta, LinkedIn) · Technical SEO · Influencer / Affiliate · Content" },
+          { category: "Marketing Tech Stack", items: "HubSpot · Klaviyo · Google Analytics 4 (GA4) · Webflow · Semrush · Optimizely · Zapier" },
+          { category: "Core Competencies", items: "Funnel Optimization · A/B Testing · CAC / LTV Modeling · Creative Direction · Copywriting" }
+        ],
+        styling: {
+          fontSize: 10,
+          lineHeight: 1.25,
+          themeColor: "#e11d48",
+          fontFamily: '"Liberation Sans", Arial, Helvetica, sans-serif',
+          tagSize: 10.3,
+          h2MarginTop: 7,
+          h2MarginBottom: 3,
+          rowMarginTop: 5,
+          liMargin: 2,
+          marginTop: 0.32,
+          marginBottom: 0.28,
+          marginSide: 0.5
+        }
+      },
+      {
+        id: "operations-cs",
+        name: "Operations: Customer Success & Ops Manager",
+        type: "resume",
+        header: {
+          name: "CASEY RIVERA",
+          tagline: "OPERATIONS & CUSTOMER SUCCESS MANAGER · RETENTION · PROCESS",
+          location: "Seattle, WA",
+          email: "casey.rivera@example.com",
+          website: "caseyrivera.me",
+          websiteUrl: "https://caseyrivera.me",
+          linkedin: "linkedin.com/in/caseyrivera",
+          linkedinUrl: "https://linkedin.com",
+          github: ""
+        },
+        summary: "<b>Operational leader with 6+ years of experience</b> designing scalable customer journeys, optimizing onboarding workflows, and minimizing churn. Successfully maintained a <b>98.4% gross revenue retention rate</b> while building automated support operations for 12,000+ active accounts.",
+        experience: [
+          {
+            role: "Manager of Customer Success & Operations",
+            company: "Northwest Logistics Cloud",
+            companySubtitle: "",
+            meta: "2023 – Present · Seattle, WA",
+            bullets: [
+              "Oversee a 10-person support and onboarding team handling 4,500 monthly inquiries; increased team customer satisfaction (CSAT) score from <b>84% to 97.2%</b>.",
+              "Reduced customer time-to-value (TTV) from 21 days to 6 days by establishing structured milestone playbooks and self-serve interactive walkthroughs.",
+              "Partnered with engineering to eliminate top 5 recurring software support tickets through automated workflow triggers, saving 40+ hours per week of manual tier-1 triage."
+            ]
+          },
+          {
+            role: "Senior Operations Specialist",
+            company: "Horizon Health Systems",
+            companySubtitle: "",
+            meta: "2020 – 2023 · Seattle, WA",
+            bullets: [
+              "Streamlined cross-departmental billing and service delivery reconciliation, reducing invoice discrepancy delays by <b>44%</b> across 3 regional branches.",
+              "Authored comprehensive 85-page internal standard operating procedure (SOP) manual adopted by 150+ operational staff members."
+            ]
+          }
+        ],
+        selectedProjects: [
+          {
+            title: "Automated Onboarding Journey",
+            subtitle: "— Zero-touch customer activation sequence",
+            linkText: "",
+            linkUrl: "",
+            bullets: [
+              "Built Zendesk and Zapier integration that automated initial client setup and credential generation, dropping account setup latency from 48 hours to 10 minutes."
+            ]
+          }
+        ],
+        hackathons: [
+          { title: "<b>Operational Excellence Leader</b> — Northwest Logistics", meta: "2025" }
+        ],
+        skills: [
+          { category: "Operations & CS", items: "Customer Onboarding · Churn Prevention · CSAT / NPS Optimization · SOP Documentation · Escalations" },
+          { category: "Tools & Systems", items: "Zendesk · Salesforce Service Cloud · Intercom · Asana · Zapier · Notion · Jira · Tableau" },
+          { category: "Management", items: "Team Leadership · Cross-Functional Alignment · SLA Management · Capacity Planning · Training" }
+        ],
+        styling: {
+          fontSize: 10,
+          lineHeight: 1.25,
+          themeColor: "#7c3aed",
+          fontFamily: '"Liberation Sans", Arial, Helvetica, sans-serif',
+          tagSize: 10.3,
+          h2MarginTop: 7,
+          h2MarginBottom: 3,
+          rowMarginTop: 5,
+          liMargin: 2,
+          marginTop: 0.32,
+          marginBottom: 0.28,
+          marginSide: 0.5
+        }
+      },
+      {
+        id: "cover-letter-general",
+        name: "General Cover Letter Template",
+        type: "cover-letter",
+        header: {
+          name: "YOUR NAME",
+          tagline: "TARGET JOB TITLE · CORE SKILL 1 · CORE SKILL 2",
+          location: "City, State",
+          email: "your.email@example.com",
+          website: "yourwebsite.com",
+          websiteUrl: "https://yourwebsite.com",
+          linkedin: "linkedin.com/in/yourprofile",
+          linkedinUrl: "https://linkedin.com",
+          github: ""
+        },
+        date: "November 30, 2026",
+        recipient: "Dear Hiring Team,",
+        paragraphs: [
+          "I am writing to express my strong interest in joining your team as a <b>Target Role Title</b>. Throughout my career, I have focused on driving measurable business outcomes by translating complex challenges into structured, scalable solutions.",
+          "In my recent role at <b>Previous Company</b>, I led initiatives that directly resulted in <b>concrete metric accomplishment (e.g. 40% growth or $1.2M in revenue)</b> by doing <b>specific method or tool used</b>. I pride myself on rapid execution, customer empathy, and the ability to bridge communication between leadership, technical teams, and external clients.",
+          "I have closely followed your company's growth and would welcome the opportunity to bring this high-velocity, results-driven execution to your team. Thank you for your time and consideration."
+        ],
+        signoff: "Sincerely,\nYour Name",
+        styling: {
+          fontSize: 10.5,
+          lineHeight: 1.38,
+          themeColor: "#a97f17",
+          tagSize: 10.5,
+          pMarginBottom: 14,
+          marginTop: 0.5,
+          marginBottom: 0.5,
+          marginSide: 0.65
+        }
+      }
+    ];
+
+    const XYZ_PRESETS = {
+      tech: {
+        x: "cut search results load time from 2.1 seconds to 0.3 seconds",
+        y: "for 80,000 daily shoppers",
+        z: "by rebuilding the product index and adding a caching layer"
+      },
+      sales: {
+        x: "exceeded annual quota by 138% ($2.4M ARR closed)",
+        y: "with a 42% competitive win rate",
+        z: "by prospecting and closing 14 mid-market and enterprise logos across FinTech"
+      },
+      product: {
+        x: "scaled core product adoption from beta to 280k MAU",
+        y: "while improving 14-day user retention by 34%",
+        z: "by synthesizing 80+ customer interviews and launching a streamlined zero-to-one onboarding flow"
+      },
+      marketing: {
+        x: "scaled qualified inbound demo pipeline by 42%",
+        y: "while lowering blended customer acquisition cost (CAC) by 18%",
+        z: "by launching 6 automated lifecycle email nurture sequences and optimizing high-intent ad spend"
+      },
+      ops: {
+        x: "reduced client onboarding time from 21 days to 6 days",
+        y: "driving team CSAT from 84% to 97.2%",
+        z: "by establishing structured milestone playbooks and automated self-serve walkthroughs"
+      }
+    };
+
+const VERBS = {
+  'Engineering and technical': ['Architected', 'Engineered', 'Deployed', 'Scaled', 'Automated', 'Refactored'],
+  'Sales and business development': ['Negotiated', 'Generated', 'Closed', 'Exceeded', 'Prospected', 'Expanded'],
+  'Product and leadership': ['Spearheaded', 'Orchestrated', 'Prioritized', 'Pioneered', 'Launched', 'Directed'],
+  'Marketing and growth': ['Maximized', 'Converted', 'Optimized', 'Amplified', 'Acquired'],
+  'Operations and customer success': ['Streamlined', 'Standardized', 'Retained', 'Resolved', 'Accelerated']
+};
+const LAYOUTS = [
+  ['classic', 'Classic', '<rect class="ln" x="8" y="9" width="24" height="4"/><rect class="ac" x="8" y="15" width="18" height="2"/><rect class="ac" x="8" y="22" width="38" height="1.5"/><rect class="ln" x="8" y="26" width="38" height="2"/><rect class="ln" x="8" y="30" width="32" height="2"/><rect class="ac" x="8" y="37" width="38" height="1.5"/><rect class="ln" x="8" y="41" width="38" height="2"/><rect class="ln" x="8" y="45" width="28" height="2"/>'],
+  ['centered', 'Centered', '<rect class="ln" x="15" y="9" width="24" height="4"/><rect class="ac" x="18" y="15" width="18" height="2"/><rect class="ac" x="8" y="22" width="13" height="1.5"/><rect class="ac" x="33" y="22" width="13" height="1.5"/><rect class="ln" x="8" y="26" width="38" height="2"/><rect class="ln" x="8" y="30" width="32" height="2"/><rect class="ac" x="8" y="37" width="13" height="1.5"/><rect class="ac" x="33" y="37" width="13" height="1.5"/><rect class="ln" x="8" y="41" width="38" height="2"/>'],
+  ['banner', 'Banner', '<rect class="ac" x="1" y="1" width="52" height="18"/><rect x="8" y="6" width="24" height="4" fill="#fff"/><rect x="8" y="12" width="18" height="2" fill="#fff" opacity=".8"/><rect class="ac" x="8" y="25" width="38" height="1.5"/><rect class="ln" x="8" y="29" width="38" height="2"/><rect class="ln" x="8" y="33" width="32" height="2"/><rect class="ac" x="8" y="40" width="38" height="1.5"/><rect class="ln" x="8" y="44" width="38" height="2"/>'],
+  ['columns', 'Two columns', '<rect class="ln" x="8" y="9" width="24" height="4"/><rect class="ac" x="8" y="15" width="18" height="2"/><rect class="ac" x="8" y="22" width="12" height="1.5"/><rect class="ln" x="8" y="26" width="12" height="2"/><rect class="ln" x="8" y="30" width="10" height="2"/><rect class="ln" x="8" y="34" width="12" height="2"/><rect class="ac" x="24" y="22" width="22" height="1.5"/><rect class="ln" x="24" y="26" width="22" height="2"/><rect class="ln" x="24" y="30" width="20" height="2"/><rect class="ln" x="24" y="34" width="22" height="2"/><rect class="ln" x="24" y="38" width="16" height="2"/>']
+];
+const WEAK_RE = /^(responsible for|helped|assisted|worked on|tasked with|duties included|participated in|involved in)\b/i;
+const SWATCHES = [['#a97f17', 'Gold'], ['#2563eb', 'Cobalt'], ['#059669', 'Emerald'], ['#7c3aed', 'Violet'], ['#e11d48', 'Crimson'], ['#27272a', 'Graphite']];
+const STOP_WORDS = new Set(["the","and","to","of","a","in","for","is","on","that","by","this","with","i","you","it","not","or","be","are","from","at","as","your","all","have","new","more","an","was","we","will","home","can","us","about","if","page","my","has","search","free","but","our","one","other","do","no","information","time","they","site","he","up","may","what","which","their","news","out","use","any","there","see","only","so","his","when","contact","here","business","who","web","also","now","help","get","view","online","first","am","been","would","how","were","me","services","some","these","click","its","like","service","than","find","price","date","back","top","people","had","list","name","just","over","state","year","day","into","email","two","health","world","re","next","used","go","work","last","most","products","music","buy","data","make","them","should","product","system","post","city","policy","number","such","please","available","copyright","support","must","required","requirements","looking","experience","years","role","responsibilities","team","you'll","need","needs","build","building","create","ensure","drive","own","working","help","want","ideal","candidate","bonus","nice","seeking","hiring","we're","ability","strong","including","across","within","while","well","based","plus","preferred","etc","able","using","company","join","opportunity"]);
+const BASE_ORDER = ['experience', 'projects', 'education', 'awards', 'skills'];
+const SIDE_KEYS = new Set(['education', 'awards', 'skills']);
+function ensureExtraIds(d) { (d.extras || []).forEach(x => { if (!x.id) x.id = Math.random().toString(36).slice(2, 8); }); }
+function orderedKeys(d) {
+  ensureExtraIds(d);
+  const all = [...BASE_ORDER, ...(d.extras || []).map(x => 'x:' + x.id)];
+  const saved = (d.sectionOrder || []).filter(k => all.includes(k));
+  return [...saved, ...all.filter(k => !saved.includes(k))];
+}
+function sectionPresent(d, k) {
+  if (k === 'summary') return d.summary != null && d.summary !== '';
+  if (k === 'experience') return true;
+  if (k.startsWith('x:')) return (d.extras || []).some(x => 'x:' + x.id === k);
+  return ((k === 'projects' ? d.selectedProjects : k === 'awards' ? d.hackathons : d[k]) || []).length > 0;
+}
+const isHidden = (d, k) => (d.hiddenSections || []).includes(k);
+const visibleKeys = d => orderedKeys(d).filter(k => sectionPresent(d, k) && !isHidden(d, k));
+function sectionName(d, k) {
+  if (k === 'summary') return 'Summary';
+  if (k.startsWith('x:')) { const x = (d.extras || []).find(e => 'x:' + e.id === k); return x ? plain(x.title) || 'Custom section' : 'Custom section'; }
+  return Object.assign({}, DEFAULT_TITLES, d.sectionTitles || {})[k] || k;
+}
+function moveSection(k, dir) {
+  const d = current, order = orderedKeys(d), vis = order.filter(x => sectionPresent(d, x) && !isHidden(d, x));
+  const i = vis.indexOf(k), j = i + dir;
+  if (i < 0 || j < 0 || j >= vis.length) return;
+  const a = order.indexOf(k), b = order.indexOf(vis[j]);
+  [order[a], order[b]] = [order[b], order[a]];
+  d.sectionOrder = order; changed(true);
+  toast(`Moved ${sectionName(d, k)} ${dir < 0 ? 'up' : 'down'}`);
+}
+function toggleSection(k) {
+  const d = current, h = new Set(d.hiddenSections || []);
+  const hide = !h.has(k);
+  if (hide) h.add(k); else h.delete(k);
+  d.hiddenSections = [...h]; changed(true);
+  toast(hide ? `Hid ${sectionName(d, k)}. Show it again from Design → Sections.` : `Showing ${sectionName(d, k)}`);
+}
+function renderSectionList() {
+  const ul = $('secList'); if (!ul || !current) return;
+  const d = current, cover = d.type === 'cover-letter';
+  $('secBlock').hidden = cover;
+  if (cover) return;
+  const order = orderedKeys(d).filter(k => sectionPresent(d, k));
+  const vis = order.filter(k => !isHidden(d, k));
+  const rows = [];
+  if (sectionPresent(d, 'summary')) rows.push(['summary', false]);
+  order.forEach(k => rows.push([k, true]));
+  ul.innerHTML = rows.map(([k, movable]) => {
+    const off = isHidden(d, k), name = sectionName(d, k), i = vis.indexOf(k);
+    const up = movable && !off && i > 0, down = movable && !off && i > -1 && i < vis.length - 1;
+    return `<li class="${off ? 'off' : ''}"><span class="nm">${esc(name)}${k === 'summary' ? ' <span class="note">(always first)</span>' : ''}</span>`
+      + (movable ? `<button class="ib" data-sec-move="${k}" data-dir="-1" ${up ? '' : 'disabled'} aria-label="Move ${esc(name)} up">↑</button><button class="ib" data-sec-move="${k}" data-dir="1" ${down ? '' : 'disabled'} aria-label="Move ${esc(name)} down">↓</button>` : '')
+      + `<button class="vis" data-sec-vis="${k}" aria-pressed="${!off}" aria-label="${off ? 'Show' : 'Hide'} ${esc(name)}">${off ? 'Show' : 'Hide'}</button></li>`;
+  }).join('');
+  $('secColsNote').hidden = (d.styling || {}).layout !== 'columns';
+}
+
+const DEFAULT_TITLES = { experience: 'Experience', projects: 'Selected projects', education: 'Education', awards: 'Awards / certifications / honors', skills: 'Skills & competencies' };
+
+const K_PRESETS = 'resume_studio_presets_v4', K_ACTIVE = 'resume_studio_active_id_v4', K_TOUR = 'rs_tour_done_v1', K_HINT = 'rs_edit_hint_done_v1';
+const K_START = 'rs_start_done_v1', K_PDF = 'rs_pdf_tip_v1', K_ZOOM = 'rs_zoom_v1', ZOOM_Z = 0.9;
+/* Phone zoom: fit-to-width stays the default; Zoom in shows the sheet near full
+   size with sideways scrolling. Print CSS forces transform: none, so zoom is
+   a viewing aid only and never changes what prints. */
+let zoomed = false;
+try { zoomed = store.get(K_ZOOM) === '1'; } catch (e) {}
+/* G4 sets this to the public repo's issues URL to switch on Suggest a feature. While empty, every entry point stays hidden. */
+const FEEDBACK_URL = 'https://github.com/tatinc23/resume-studio/issues/new';
+const BUILTIN_IDS = new Set(BUILTIN_PRESETS.map(p => p.id));
+const $ = id => document.getElementById(id);
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isMobile = () => matchMedia('(max-width: 820px)').matches;
+
+/* Rich text fields keep bold/italic only. Everything else is unwrapped to text. */
+function cleanHtml(html) {
+  const t = document.createElement('template');
+  t.innerHTML = String(html ?? '');
+  const walk = node => {
+    [...node.childNodes].forEach(n => {
+      if (n.nodeType === 1) {
+        const tag = n.tagName.toLowerCase();
+        walk(n);
+        if (['b', 'strong', 'i', 'em', 'u', 'br'].includes(tag)) [...n.attributes].forEach(a => n.removeAttribute(a.name));
+        else if (['script', 'style', 'iframe', 'object', 'template'].includes(tag)) n.remove();
+        else n.replaceWith(...n.childNodes);
+      } else if (n.nodeType !== 3) n.remove();
+    });
+  };
+  walk(t.content);
+  const d = document.createElement('div');
+  d.append(t.content);
+  return d.innerHTML;
+}
+function safeUrl(u, fallbackText) {
+  let url = String(u || '').trim();
+  if (!url && fallbackText) url = 'https://' + String(fallbackText).replace(/^https?:\/\//, '');
+  if (/^mailto:/i.test(url)) return esc(url);
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  try { const p = new URL(url); return /^https?:$/.test(p.protocol) ? esc(p.href) : '#'; } catch (e) { return '#'; }
+}
+function displayName(p) {
+  const n = (p.header && p.header.name || '').trim();
+  if (!n) return p.type === 'cover-letter' ? 'Cover letter' : 'Untitled resume';
+  return n === n.toUpperCase() ? n.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, c => c.toUpperCase()) : n;
+}
+
+let presets = [];
+let current = null;
+let saveTimer = null;
+let storageOk = true;
+
+/* ---------- State ---------- */
+function init() {
+  const saved = store.get(K_PRESETS);
+  try { presets = saved ? JSON.parse(saved) : clone(BUILTIN_PRESETS); } catch (e) { presets = clone(BUILTIN_PRESETS); }
+  if (!Array.isArray(presets) || !presets.length) presets = clone(BUILTIN_PRESETS);
+  buildStatic();
+  select(store.get(K_ACTIVE) || presets[0].id, true);
+  wire();
+  layout();
+  new ResizeObserver(() => { layout(); measure(); }).observe($('resumeSheet'));
+  addEventListener('resize', () => { layout(); placeMenus(); if (!$('tour').hidden) placeTour(); });
+  if (isMobile()) closePanel(); else openTool('write');
+  syncPrivacy(); syncFeedback();
+  if (!store.get(K_START)) setTimeout(() => $('startDlg').showModal(), 400);
+  else if (location.hash === '#tour') setTimeout(openTour, 400);
+}
+
+function finishStart(choice) {
+  try { store.set(K_START, '1'); } catch (e) {}
+  const d = $('startDlg');
+  if (d.open) d.close();
+  if (choice === 'import') openImport();
+  else if (choice === 'blank') docAction('blank');
+  else if (choice === 'tour') openTour();
+  else if (location.hash === '#tour') openTour();
+}
+
+function select(id, quiet) {
+  current = presets.find(p => p.id === id) || presets[0];
+  store.set(K_ACTIVE, current.id);
+  applyTheme();
+  render();
+  syncControls();
+  updateDocButton();
+  refreshTargets();
+  refreshChecks();
+  if (!quiet) toast(`Opened ${displayName(current)}`);
+}
+
+function save() {
+  $('saved').textContent = 'Saving…';
+  $('saved').classList.remove('bad');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const i = presets.findIndex(p => p.id === current.id);
+    if (i === -1) presets.push(current); else presets[i] = current;
+    storageOk = store.set(K_PRESETS, JSON.stringify(presets));
+    $('saved').textContent = storageOk ? 'Saved in this browser' : 'Not saved: this browser blocks storage';
+    $('saved').classList.toggle('bad', !storageOk);
+    updateDocButton();
+    syncPrivacy();
+  }, 400);
+}
+function syncPrivacy() {
+  const bad = !storageOk;
+  $('privacyBtn').classList.toggle('bad', bad);
+  $('privacyLabel').textContent = bad ? 'Not saved' : 'Private';
+}
+function persistNow() { storageOk = store.set(K_PRESETS, JSON.stringify(presets)); }
+function changed(rerender) { if (rerender) render(); measure(); save(); refreshChecks(); }
+
+/* ---------- Rendering ---------- */
+function render() {
+  const sheet = $('resumeSheet');
+  const d = current, s = d.styling || {}, cover = d.type === 'cover-letter';
+  sheet.style.fontSize = (s.fontSize || (cover ? 10.5 : 10)) + 'pt';
+  sheet.style.lineHeight = s.lineHeight || (cover ? 1.38 : 1.24);
+  sheet.style.fontFamily = s.fontFamily || '"Liberation Sans", Arial, Helvetica, sans-serif';
+  const side = s.marginSide || (cover ? 0.65 : 0.5);
+  const top = s.marginTop || (cover ? 0.5 : 0.32);
+  sheet.style.padding = `${top}in ${side}in ${s.marginBottom || (cover ? 0.5 : 0.28)}in ${side}in`;
+  sheet.style.setProperty('--pt', top + 'in');
+  sheet.style.setProperty('--ps', side + 'in');
+  const bottom = s.marginBottom || (cover ? 0.5 : 0.28), pages = cover ? 1 : (s.pages === 2 ? 2 : 1);
+  sheet.style.minHeight = pages === 2 ? `${22 - top - bottom}in` : '11in';
+  // Print margins stay 0 so browsers have no room to print headers/footers (URL, date). Page margins come from the
+  // sheet's padding, which box-decoration-break: clone repeats at the top and bottom of every printed page.
+  $('pageRules').textContent = '';
+  const lay = s.layout || 'classic';
+  sheet.className = 'sheet l-' + (cover && lay === 'columns' ? 'classic' : lay);
+  sheet.innerHTML = cover ? renderCover(d) : renderResume(d);
+  const labels = [...sheet.querySelectorAll('.sk-row > b')];
+  if (labels.length) {
+    sheet.classList.add('sk-measure');
+    const w = Math.max(...labels.map(b => b.scrollWidth));
+    sheet.classList.remove('sk-measure');
+    sheet.style.setProperty('--sk-w', Math.min(w + 2, 230) + 'px');
+  }
+  renderSectionList();
+  measure();
+}
+
+const ed = (handler, html, tag = 'span', cls = '') => `<${tag}${cls ? ` class="${cls}"` : ''} contenteditable="true" spellcheck="true" ${handler}>${html}</${tag}>`;
+const actions = btns => `<div class="item-actions">${btns.map(([label, fn, del]) => `<button class="item-btn${del ? ' del' : ''}" onclick="${fn}">${label}</button>`).join('')}</div>`;
+const addChips = chips => `<div class="add-row">${chips.map(([label, fn]) => `<button class="add-chip" onclick="${fn}">${label}</button>`).join('')}</div>`;
+
+function renderHeader(h, s, cover) {
+  const bits = [];
+  const field = (key, val) => ed(`oninput="onField('header.${key}', this.innerText)"`, esc(val));
+  if (h.location) bits.push(field('location', h.location));
+  if (h.phone) bits.push(field('phone', h.phone));
+  if (h.email) bits.push(field('email', h.email));
+  if (h.website) bits.push(`<b><a href="${safeUrl(h.websiteUrl, h.website)}" contenteditable="true" oninput="onField('header.website', this.innerText)">${esc(h.website)}</a></b>`);
+  if (h.linkedin) bits.push(`<a href="${safeUrl(h.linkedinUrl, h.linkedin)}" contenteditable="true" oninput="onField('header.linkedin', this.innerText)">${esc(h.linkedin)}</a>`);
+  if (h.github) bits.push(`<a href="${safeUrl(h.githubUrl, h.github)}" contenteditable="true" oninput="onField('header.github', this.innerText)">${esc(h.github)}</a>`);
+  return `<header class="rh">
+    ${ed(`oninput="onField('header.name', this.innerText)"`, esc(h.name || 'YOUR NAME'), 'h1')}
+    ${ed(`oninput="onField('header.tagline', this.innerText)"`, esc(h.tagline || ''), 'div', 'tagline" style="font-size:' + (s.tagSize || (cover ? 10.5 : 10.3)) + 'pt')}
+    <div class="contact" data-n="contact">${bits.join(' &nbsp;·&nbsp; ') || ed(`oninput="onField('header.email', this.innerText)"`, 'your.email@example.com')}</div></header>`;
+}
+
+function renderResume(d) {
+  const s = d.styling || {}, h = d.header || {}, T = Object.assign({}, DEFAULT_TITLES, d.sectionTitles || {});
+  const h2 = (key, fallback) => `<h2 style="margin-top:${s.h2MarginTop ?? 7}px;margin-bottom:${s.h2MarginBottom ?? 3}px" contenteditable="true" onblur="onTitle('${key}', this.innerText)">${esc(T[key] || fallback)}</h2>`;
+  const li = s.liMargin ?? 2;
+  const exp = d.experience || [], proj = d.selectedProjects || [], edu = d.education || [], hack = d.hackathons || [], skills = d.skills || [], extras = d.extras || [];
+  const head = renderHeader(h, s, false);
+  const secHead = (key, fallback, extra = []) => `<div class="item-group sec-head">${actions([['Section up', `moveSection('${key}',-1)`], ['Section down', `moveSection('${key}',1)`], ['Hide section', `toggleSection('${key}')`], ...extra])}${h2(key, fallback)}</div>`;
+  const S = {};
+  let out = '';
+  out += secHead('experience', 'Experience');
+  out += exp.map((it, i) => `
+    <div class="item-group">
+      ${actions([['Add bullet', `addJobBullet(${i})`], ['Move up', `moveExp(${i},-1)`], ['Move down', `moveExp(${i},1)`], ['Delete role', `delExp(${i})`, 1]])}
+      <div class="row" style="margin-top:${s.rowMarginTop ?? 5}px">
+        <div class="l">
+          ${ed(`onblur="onExp(${i},'role',this.innerText)"`, esc(it.role), 'b', 't')}
+          <span class="sm">·</span>
+          ${ed(`onblur="onExp(${i},'company',this.innerText)"`, esc(it.company), 'span', 'co')}
+          ${it.companySubtitle ? ed(`onblur="onExp(${i},'companySubtitle',this.innerText)"`, esc(it.companySubtitle), 'span', 'sm') : ''}
+        </div>
+        ${ed(`onblur="onExp(${i},'meta',this.innerText)"`, esc(it.meta || ''), 'div', 'r')}
+      </div>
+      <ul>${(it.bullets || []).map((b, j) => `
+        <li class="item-group" data-b="${i}-${j}" style="margin:${li}px 0">
+          ${actions([['Help me write', `helpWrite(${i},${j})`], ['Up', `moveJobBullet(${i},${j},-1)`], ['Down', `moveJobBullet(${i},${j},1)`], ['Delete', `delJobBullet(${i},${j})`, 1]])}
+          ${ed(`onblur="onJobBullet(${i},${j},this.innerHTML)"`, cleanHtml(b), 'div')}
+        </li>`).join('')}
+      </ul>
+    </div>`).join('');
+  out += addChips([['Add role', 'addExperienceItem()']]);
+  S.experience = out; out = '';
+
+  if (proj.length) {
+    out += secHead('projects', 'Selected projects');
+    out += proj.map((p, i) => `
+      <div class="item-group">
+        ${actions([['Add bullet', `addProjBullet(${i})`], ['Delete project', `delProj(${i})`, 1]])}
+        <div class="proj">
+          ${ed(`onblur="onProj(${i},'title',this.innerText)"`, esc(p.title), 'b')}
+          ${ed(`onblur="onProj(${i},'subtitle',this.innerText)"`, esc(p.subtitle || ''), 'span', 'sub')}
+          ${p.linkText ? ` &nbsp;·&nbsp; <a href="${safeUrl(p.linkUrl, p.linkText)}" contenteditable="true" onblur="onProj(${i},'linkText',this.innerText)">${esc(p.linkText)}</a>` : ''}
+        </div>
+        <ul>${(p.bullets || []).map((b, j) => `
+          <li class="item-group" style="margin:${li}px 0">
+            ${actions([['Delete', `delProjBullet(${i},${j})`, 1]])}
+            ${ed(`onblur="onProjBullet(${i},${j},this.innerHTML)"`, cleanHtml(b), 'div')}
+          </li>`).join('')}
+        </ul>
+      </div>`).join('');
+    out += addChips([['Add project', 'addProjectItem()']]);
+    S.projects = out; out = '';
+  }
+
+  const simpleList = (key, list, fallback, addLabel, addFn) => {
+    let o = secHead(key, fallback);
+    o += list.map((x, i) => `
+      <div class="hk item-group">
+        ${actions([['Delete', `delSimple('${key}',${i})`, 1]])}
+        ${ed(`onblur="onSimple('${key}',${i},'title',this.innerHTML)"`, cleanHtml(x.title), 'div', 'ht')}
+        ${ed(`onblur="onSimple('${key}',${i},'meta',this.innerText)"`, esc(x.meta || ''), 'div', 'r')}
+      </div>`).join('');
+    return o + addChips([[addLabel, addFn]]);
+  };
+  if (edu.length) S.education = simpleList('education', edu, 'Education', 'Add school', `addSimple('education')`);
+  if (hack.length) S.awards = simpleList('awards', hack, 'Awards / certifications / honors', 'Add item', `addSimple('awards')`);
+
+  if (skills.length) {
+    out += secHead('skills', 'Skills & competencies');
+    out += skills.map((sk, i) => `
+      <div class="sk-row item-group">
+        ${actions([['Delete row', `delSkill(${i})`, 1]])}
+        ${ed(`onblur="onSkill(${i},'category',this.innerText)"`, esc(sk.category), 'b')}
+        ${ed(`onblur="onSkill(${i},'items',this.innerText)"`, esc(sk.items), 'div')}
+      </div>`).join('');
+    out += addChips([['Add skill row', 'addSkillItem()']]);
+    S.skills = out; out = '';
+  }
+
+  ensureExtraIds(d);
+  extras.forEach((x, i) => {
+    const key = 'x:' + x.id;
+    out += `<div class="item-group sec-head">${actions([['Section up', `moveSection('${key}',-1)`], ['Section down', `moveSection('${key}',1)`], ['Hide section', `toggleSection('${key}')`], ['Delete section', `delExtra(${i})`, 1]])}<h2 style="margin-top:${s.h2MarginTop ?? 7}px;margin-bottom:${s.h2MarginBottom ?? 3}px" contenteditable="true" onblur="onExtraTitle(${i}, this.innerText)">${esc(x.title)}</h2></div>`;
+    out += `<ul>${(x.items || []).map((b, j) => `
+      <li class="item-group" style="margin:${li}px 0">
+        ${actions([['Delete', `delExtraItem(${i},${j})`, 1]])}
+        ${ed(`onblur="onExtraItem(${i},${j},this.innerHTML)"`, cleanHtml(b), 'div')}
+      </li>`).join('')}</ul>`;
+    out += addChips([['Add line', `addExtraItem(${i})`]]);
+    S[key] = out; out = '';
+  });
+
+  const summary = sectionPresent(d, 'summary') && !isHidden(d, 'summary') ? ed(`onblur="onField('summary', this.innerHTML)"`, cleanHtml(d.summary), 'p', 'sum') : '';
+  const keys = visibleKeys(d);
+  let body;
+  if ((s.layout || 'classic') === 'columns') {
+    let sideK = keys.filter(k => SIDE_KEYS.has(k));
+    if (!d.sectionOrder) sideK = [...sideK.filter(k => k === 'skills'), ...sideK.filter(k => k !== 'skills')];
+    body = `<div class="rbody"><div class="rside">${sideK.map(k => S[k] || '').join('')}</div><div class="rmain">${summary}${keys.filter(k => !SIDE_KEYS.has(k)).map(k => S[k] || '').join('')}</div></div>`;
+  } else body = summary + keys.map(k => S[k] || '').join('');
+  out = head + body;
+  const missing = [];
+  if (d.summary == null || d.summary === '') missing.push(['Summary', `addSection('summary')`]);
+  if (!proj.length) missing.push(['Projects', `addSection('projects')`]);
+  if (!edu.length) missing.push(['Education', `addSection('education')`]);
+  if (!hack.length) missing.push(['Awards', `addSection('awards')`]);
+  if (!skills.length) missing.push(['Skills', `addSection('skills')`]);
+  missing.push(['Custom section', `addSection('extra')`]);
+  out += `<div class="add-row" style="margin-top:14px">Add a section: ${missing.map(([l, f]) => `<button class="add-chip" onclick="${f}">${l}</button>`).join('')}</div>`;
+  const hiddenNow = orderedKeys(d).concat('summary').filter(k => sectionPresent(d, k) && isHidden(d, k));
+  if (hiddenNow.length) out += `<div class="add-row">Hidden, not printed: ${hiddenNow.map(k => `<button class="add-chip" onclick="toggleSection('${k}')">Show ${esc(sectionName(d, k))}</button>`).join('')}</div>`;
+  return out;
+}
+
+function renderCover(d) {
+  const s = d.styling || {};
+  return `
+    ${renderHeader(d.header || {}, s, true)}
+    <div class="cover-meta">
+      ${ed(`onblur="onField('date', this.innerText)"`, esc(d.date || 'Today'), 'div', 'cover-date')}
+      ${ed(`onblur="onField('recipient', this.innerText)"`, esc(d.recipient || 'Dear Hiring Team,'), 'div', 'cover-recipient')}
+    </div>
+    ${(d.paragraphs || []).map((p, i) => `
+      <div class="item-group" style="margin-bottom:${s.pMarginBottom ?? 14}px">
+        ${actions([['Add paragraph below', `addCoverPara(${i})`], ['Delete', `delCoverPara(${i})`, 1]])}
+        ${ed(`onblur="onCoverPara(${i}, this.innerHTML)"`, cleanHtml(p), 'div')}
+      </div>`).join('')}
+    ${addChips([['Add paragraph', 'addCoverPara(-1)']])}
+    ${ed(`onblur="onField('signoff', this.innerText)"`, esc(d.signoff || 'Sincerely,\nYour Name'), 'div', 'cover-signoff')}`;
+}
+
+/* ---------- Layout: scale the sheet to the desk ---------- */
+function layout() {
+  const desk = $('desk'), stage = $('stage'), scaler = $('scaler'), sheet = $('resumeSheet');
+  const notesOn = !isMobile() && desk.clientWidth >= 820;
+  const col = notesOn ? 240 : 0;
+  const room = desk.clientWidth - (isMobile() ? 24 : 64) - col;
+  const fitZ = Math.max(0.3, Math.min(1, room / 816));
+  const z = (zoomed && isMobile()) ? Math.max(fitZ, ZOOM_Z) : fitZ;
+  scaler.style.transform = `scale(${z})`;
+  const zt = $('zoomTool');
+  if (zt) {
+    zt.setAttribute('aria-pressed', String(zoomed && isMobile() && z > fitZ));
+    const label = zoomed && z > fitZ ? 'Fit page' : 'Zoom in';
+    $('zoomLabel').textContent = label;
+    zt.setAttribute('aria-label', label === 'Fit page' ? 'Fit page to screen' : 'Zoom in for readable editing');
+    zt.title = zt.getAttribute('aria-label');
+    zt.hidden = !isMobile() || fitZ >= ZOOM_Z - 0.01;
+  }
+  scaler.style.setProperty('--inv', (1 / z).toFixed(3));
+  stage.style.width = (816 * z + col) + 'px';
+  stage.style.height = (Math.max(sheet.offsetHeight, 1056) * z) + 'px';
+  const notes = $('notes');
+  notes.hidden = !notesOn;
+  notes.style.left = (816 * z + 24) + 'px';
+  renderNotes();
+}
+
+/* ---------- Suggestions beside the page ---------- */
+function computeNotes() {
+  const notes = [];
+  if (!current) return notes;
+  if (!store.get(K_HINT)) notes.push({ sel: 'h1', text: 'Click any text on the page to edit it. Your changes save as you type.' });
+  const h = current.header || {};
+  if (BUILTIN_IDS.has(current.id) || /example\.com$/i.test(h.email || '') || !h.email) notes.push({ sel: '[data-n="contact"]', text: 'This is sample contact info. Click it to put in your own.' });
+  if (current.type !== 'cover-letter') (current.experience || []).forEach((e, i) => (e.bullets || []).forEach((b, j) => {
+    const t = plain(b), sel = `[data-b="${i}-${j}"]`;
+    if (WEAK_RE.test(t)) notes.push({ sel, warn: 1, text: 'Starts with a weak opener. Lead with a strong verb like Led, Built or Cut.', action: { label: 'Pick a verb', act: 'verbs' } });
+    else if (j < 2 && !/\d/.test(t)) notes.push({ sel, text: 'Add a number if you can: how many, how much or how fast.' });
+    else if (t.length > 230) notes.push({ sel, text: 'Long bullet. Aim for one or two lines.' });
+  }));
+  if (lastFit.over) notes.push({ sel: lastFit.pages === 2 ? '#pageEnd2' : '#pageEnd1', warn: 1, text: `About ${lastFit.lines} line${lastFit.lines > 1 ? 's' : ''} over ${lastFit.pages === 2 ? 'two pages' : 'one page'}.`, action: { label: 'Shrink to fit', act: 'shrink' } });
+  return notes;
+}
+let notesFrame = 0;
+function renderNotes() {
+  cancelAnimationFrame(notesFrame);
+  notesFrame = requestAnimationFrame(() => {
+    const box = $('notes'), list = $('notesList');
+    if (box.hidden) { list.innerHTML = ''; syncSugg(computeNotes()); return; }
+    const scaler = $('scaler'), base = scaler.getBoundingClientRect().top, notes = computeNotes();
+    if (!notes.length) { list.innerHTML = '<p class="notes-empty">Nothing to fix right now.</p>'; return; }
+    list.innerHTML = notes.map((n, k) => `<div class="mnote${n.warn ? ' warn' : ''}" data-k="${k}"><button data-go="${k}">${esc(n.text)}</button>${n.action ? `<button class="act" data-act="${n.action.act}">${esc(n.action.label)}</button>` : ''}</div>`).join('');
+    let floor = 0;
+    [...list.children].forEach((el, k) => {
+      const t = scaler.querySelector(notes[k].sel);
+      let y = t ? t.getBoundingClientRect().top - base - 6 : floor;
+      y = Math.max(y, floor);
+      el.style.top = y + 'px';
+      floor = y + el.offsetHeight + 8;
+      el._target = t;
+    });
+    syncSugg(notes);
+  });
+}
+
+/* ---------- Phone suggestions (same computeNotes, bottom-sheet list) ---------- */
+function noteTarget(sel) { try { return $('scaler').querySelector(sel); } catch (e) { return null; } }
+function goNoteSel(sel) {
+  const t = noteTarget(sel);
+  closeSugg();
+  if (!t) return;
+  t.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  const ed = t.matches('[contenteditable]') ? t : t.querySelector('[contenteditable]');
+  if (ed) setTimeout(() => { ed.focus({ preventScroll: true }); try { const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) {} }, 350);
+}
+function doNoteAction(act) {
+  closeSugg();
+  if (act === 'shrink') return shrinkToFit();
+  if (act === 'verbs') return pickVerb();
+}
+function renderSuggList(notes) {
+  $('suggList').innerHTML = notes.map(n => `<li><button class="snote${n.warn ? ' warn' : ''}" data-sel="${esc(n.sel)}"><span class="go">${esc(n.text)}</span>${n.action ? `<span class="act" data-act="${n.action.act}">${esc(n.action.label)}</span>` : ''}</button></li>`).join('');
+}
+function syncSugg(notes) {
+  const btn = $('suggBtn');
+  const show = isMobile() && notes.length > 0 && !document.querySelector('dialog[open]') && $('app').classList.contains('panel-closed');
+  btn.hidden = !show;
+  if (show) btn.textContent = `Suggestions (${notes.length})`;
+  if (!$('suggSheet').hidden) renderSuggList(notes);
+}
+function openSugg() {
+  renderSuggList(computeNotes());
+  $('suggSheet').hidden = false;
+  $('suggScrim').hidden = false;
+  $('suggSheet').querySelector('.sugg-close').focus();
+}
+function closeSugg() {
+  $('suggSheet').hidden = true;
+  $('suggScrim').hidden = true;
+}
+
+/* ---------- One-page fit ---------- */
+let lastFit = { over: false, lines: 0, pct: 100 };
+function pageInfo() {
+  const d = current, s = d.styling || {}, cover = d.type === 'cover-letter';
+  const top = s.marginTop || (cover ? 0.5 : 0.32), bottom = s.marginBottom || (cover ? 0.5 : 0.28);
+  const pages = cover ? 1 : (s.pages === 2 ? 2 : 1);
+  // On screen the sheet is one long page. In print, page 2 adds its own top and bottom margin.
+  return { pages, top, bottom, limitIn: pages === 2 ? 22 - top - bottom : 11, breakIn: 11 - bottom };
+}
+function fitTarget(sheet) { return sheet.offsetWidth / 8.5 * pageInfo().limitIn; }
+function measure() {
+  const sheet = $('resumeSheet');
+  const pi = pageInfo(), ppi = sheet.offsetWidth / 8.5;
+  sheet.classList.add('measuring');
+  const target = fitTarget(sheet);
+  const actual = sheet.scrollHeight;
+  sheet.classList.remove('measuring');
+  const s = current.styling || {}, linePx = (s.fontSize || 10) * 96 / 72 * (s.lineHeight || 1.24);
+  const diff = actual - target, pct = Math.round(actual / target * 100);
+  const over = diff > 2, lines = Math.max(1, Math.ceil(diff / linePx));
+  lastFit = { over, lines, pct, pages: pi.pages, room: Math.max(0, Math.round(-diff)) };
+  const n = pi.pages, word = n === 2 ? 'two pages' : 'one page';
+  const p1 = $('pageEnd1'), p2 = $('pageEnd2');
+  p1.style.top = (n === 2 ? pi.breakIn : 11) + 'in';
+  p1.firstElementChild.textContent = n === 2 ? 'Page 2 starts about here' : 'End of page 1';
+  p2.hidden = n !== 2; p2.style.top = pi.limitIn + 'in';
+  document.querySelectorAll('.seg-btn').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.pages === n)));
+  const chip = $('fitChip');
+  chip.className = 'fit ' + (over ? 'over' : 'ok');
+  $('fitLabel').textContent = over ? `About ${lines} line${lines > 1 ? 's' : ''} over ${n} page${n > 1 ? 's' : ''}` : `Fits on ${n} page${n > 1 ? 's' : ''}`;
+  chip.setAttribute('aria-label', $('fitLabel').textContent + '. Open Design at Page limit.');
+  $('shrinkTop').hidden = !over;
+  $('fitText').innerHTML = over
+    ? `<b class="over">About ${lines} line${lines > 1 ? 's' : ''} over ${word}.</b> ${n === 2 ? 'It would spill onto a third page.' : 'It would spill onto a second page. Shrink to fit, cut a line, or allow two pages.'}`
+    : `<b class="ok">Fits on ${word}</b> with ${pct < 97 ? 'room to spare' : 'a little room left'}.`;
+  $('fitMeter').classList.toggle('over', over);
+  $('fitMeter').firstElementChild.style.width = Math.min(pct, 100) + '%';
+  renderNotes();
+}
+
+function shrinkToFit() {
+  const sheet = $('resumeSheet');
+  const s = current.styling = current.styling || {};
+  const MIN_FS = 9.5;
+  let fs = s.fontSize || 10, lh = s.lineHeight || 1.24, h2m = s.h2MarginTop ?? 7, lim = s.liMargin ?? 2;
+  const fits = () => { render(); sheet.classList.add('measuring'); const ok = sheet.scrollHeight <= fitTarget(sheet) + 1; sheet.classList.remove('measuring'); return ok; };
+  for (let i = 0; i < 60; i++) {
+    Object.assign(s, { fontSize: fs, lineHeight: lh, h2MarginTop: h2m, liMargin: lim });
+    if (fits()) break;
+    if (lim > 1) lim = Math.max(1, +(lim - 0.5).toFixed(1));
+    else if (h2m > 5) h2m -= 1;
+    else if (lh > 1.16) lh = Math.max(1.16, +(lh - 0.02).toFixed(2));
+    else if (fs > MIN_FS) fs = Math.max(MIN_FS, +(fs - 0.1).toFixed(2));
+    else break;
+  }
+  syncControls(); changed(false);
+  const n = pageInfo().pages;
+  toast(lastFit.over ? `Still about ${lastFit.lines} line${lastFit.lines > 1 ? 's' : ''} over at the smallest readable size (${MIN_FS} pt). Cut a bullet or two${n === 1 ? ', or allow two pages' : ''}.` : `Shrunk to fit. Text is ${s.fontSize} pt.`);
+}
+
+function resetSpacing() {
+  const cover = current.type === 'cover-letter';
+  current.styling = Object.assign(current.styling || {}, { fontSize: cover ? 10.5 : 10, lineHeight: cover ? 1.38 : 1.24, h2MarginTop: 7, h2MarginBottom: 3, rowMarginTop: 5, liMargin: 2, marginTop: cover ? 0.5 : 0.32, marginBottom: cover ? 0.5 : 0.28, marginSide: cover ? 0.65 : 0.5 });
+  syncControls(); changed(true);
+  toast('Spacing reset');
+}
+
+const SLIDERS = [
+  ['inputFontSize', 'valFontSize', 'fontSize', v => v + ' pt', c => c ? 10.5 : 10],
+  ['inputLineHeight', 'valLineHeight', 'lineHeight', v => v.toFixed(2), 1.24],
+  ['inputH2Margin', 'valH2Margin', 'h2MarginTop', v => v + ' px', 7],
+  ['inputLiMargin', 'valLiMargin', 'liMargin', v => v + ' px', 2],
+  ['inputPageMargin', 'valPageMargin', 'marginTop', v => v.toFixed(2) + ' in', c => c ? 0.5 : 0.32],
+  ['inputSideMargin', 'valSideMargin', 'marginSide', v => v.toFixed(2) + ' in', c => c ? 0.65 : 0.5]
+];
+function syncControls() {
+  const s = current.styling || {};
+  const cover = current.type === 'cover-letter';
+  SLIDERS.forEach(([inp, out, key, fmt, dflt]) => { const v = +(s[key] ?? (typeof dflt === 'function' ? dflt(cover) : dflt)); $(inp).value = v; $(out).textContent = fmt(v); });
+  $('pageSeg').hidden = cover;
+  document.querySelectorAll('.swatch').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.color.toLowerCase() === (s.themeColor || '#a97f17').toLowerCase())));
+  document.querySelectorAll('.layout-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layout === (s.layout || 'classic'))));
+  $('layoutNote').hidden = (s.layout || 'classic') !== 'columns';
+  $('fontSelect').value = s.fontFamily || '"Liberation Sans", Arial, Helvetica, sans-serif';
+  if (!$('fontSelect').value) $('fontSelect').selectedIndex = 0;
+}
+function applyTheme() {
+  const s = current.styling || {};
+  document.documentElement.style.setProperty('--theme-color', s.themeColor || '#a97f17');
+  document.documentElement.style.setProperty('--font-family', s.fontFamily || '"Liberation Sans", Arial, Helvetica, sans-serif');
+}
+
+/* ---------- Editing handlers (called from the sheet) ---------- */
+function onField(path, val) {
+  const parts = path.split('.'); let o = current;
+  for (let i = 0; i < parts.length - 1; i++) { o[parts[i]] = o[parts[i]] || {}; o = o[parts[i]]; }
+  o[parts.at(-1)] = val;
+  measure(); save();
+  if (path === 'header.name') updateDocButton();
+  refreshChecks();
+}
+function onTitle(key, val) { current.sectionTitles = Object.assign({}, current.sectionTitles, { [key]: val.trim() || DEFAULT_TITLES[key] }); save(); }
+function onExp(i, f, v) { current.experience[i][f] = v; changed(); refreshTargets(); }
+function onJobBullet(i, j, v) { current.experience[i].bullets[j] = cleanHtml(v); changed(); }
+function onProj(i, f, v) { current.selectedProjects[i][f] = v; changed(); }
+function onProjBullet(i, j, v) { current.selectedProjects[i].bullets[j] = cleanHtml(v); changed(); }
+const listKey = k => k === 'awards' ? 'hackathons' : 'education';
+function onSimple(k, i, f, v) { current[listKey(k)][i][f] = f === 'title' ? cleanHtml(v) : v; changed(); }
+function onSkill(i, f, v) { current.skills[i][f] = v; changed(); }
+function onCoverPara(i, v) { current.paragraphs[i] = cleanHtml(v); changed(); }
+function onExtraTitle(i, v) { current.extras[i].title = v.trim() || 'Section'; save(); }
+function onExtraItem(i, j, v) { current.extras[i].items[j] = cleanHtml(v); changed(); }
+
+function addExperienceItem() {
+  (current.experience = current.experience || []).unshift({ role: 'Job title', company: 'Company', companySubtitle: '', meta: '2025 – Present · City', bullets: ['What you achieved, measured by a number, by doing what.'] });
+  changed(true); refreshTargets();
+}
+function deleteWithUndo(what, fn) {
+  const snap = clone(current);
+  fn();
+  changed(true); refreshTargets();
+  toast(`Deleted ${what}`, { label: 'Undo', fn: () => {
+    const i = presets.findIndex(p => p.id === snap.id);
+    current = clone(snap);
+    if (i === -1) presets.push(current); else presets[i] = current;
+    render(); measure(); save(); refreshChecks(); refreshTargets();
+  }});
+}
+function delExp(i) { deleteWithUndo('role', () => current.experience.splice(i, 1)); }
+function moveExp(i, dir) { const a = current.experience, t = i + dir; if (t < 0 || t >= a.length) return; a.splice(t, 0, a.splice(i, 1)[0]); changed(true); refreshTargets(); }
+function addJobBullet(i) { current.experience[i].bullets.push('What you achieved, measured by a number, by doing what.'); changed(true); }
+function delJobBullet(i, j) { deleteWithUndo('bullet', () => current.experience[i].bullets.splice(j, 1)); }
+function moveJobBullet(i, j, dir) { const b = current.experience[i].bullets, t = j + dir; if (t < 0 || t >= b.length) return; b.splice(t, 0, b.splice(j, 1)[0]); changed(true); }
+function addProjectItem() { (current.selectedProjects = current.selectedProjects || []).push({ title: 'Project name', subtitle: '— what it is, tools used', linkText: '', linkUrl: '', bullets: ['The result, with a number if you have one.'] }); changed(true); }
+function delProj(i) { deleteWithUndo('project', () => current.selectedProjects.splice(i, 1)); }
+function addProjBullet(i) { current.selectedProjects[i].bullets.push('Another result.'); changed(true); }
+function delProjBullet(i, j) { deleteWithUndo('bullet', () => current.selectedProjects[i].bullets.splice(j, 1)); }
+function addSimple(k) { const key = listKey(k); (current[key] = current[key] || []).push(k === 'awards' ? { title: '<b>Award or certification</b> — who gave it', meta: '2026' } : { title: '<b>Degree or program</b> — School name', meta: '2020 – 2024' }); changed(true); }
+function delSimple(k, i) { deleteWithUndo(k === 'education' ? 'school' : 'award', () => current[listKey(k)].splice(i, 1)); }
+function addSkillItem() { (current.skills = current.skills || []).push({ category: 'Category', items: 'Skill · Skill · Tool' }); changed(true); }
+function delSkill(i) { deleteWithUndo('skill row', () => current.skills.splice(i, 1)); }
+function addCoverPara(i) { const p = current.paragraphs = current.paragraphs || [], t = 'A new paragraph.'; if (i === -1) p.push(t); else p.splice(i + 1, 0, t); changed(true); }
+function delCoverPara(i) { deleteWithUndo('paragraph', () => current.paragraphs.splice(i, 1)); }
+function delExtra(i) { deleteWithUndo('section', () => current.extras.splice(i, 1)); }
+function addExtraItem(i) { current.extras[i].items.push('A new line.'); changed(true); }
+function delExtraItem(i, j) { deleteWithUndo('line', () => current.extras[i].items.splice(j, 1)); }
+function addSection(k) {
+  if (current.hiddenSections) current.hiddenSections = current.hiddenSections.filter(x => x !== k);
+  if (k === 'summary') current.summary = 'One or two sentences on who you are and the result you are known for.';
+  else if (k === 'projects') addProjectItem();
+  else if (k === 'education' || k === 'awards') addSimple(k);
+  else if (k === 'skills') addSkillItem();
+  else if (k === 'extra') (current.extras = current.extras || []).push({ title: 'Volunteering', items: ['What you did and the result.'] });
+  changed(true);
+}
+
+/* ---------- Tools (Write / Design / Review; old names map to the new tabs) ---------- */
+const TOOL_ALIAS = { match: 'review', verbs: 'write', spacing: 'design', look: 'design', check: 'review' };
+function openTool(name, scrollId) {
+  name = TOOL_ALIAS[name] || name;
+  closeSugg();
+  if (name !== 'write') clearReplace();
+  const app = $('app');
+  const btn = document.querySelector(`.tool[data-tool="${name}"]`);
+  const already = btn && !app.classList.contains('panel-closed') && btn.getAttribute('aria-pressed') === 'true' && !scrollId;
+  if (already && isMobile()) return closePanel();
+  app.classList.remove('panel-closed');
+  document.querySelectorAll('.tool').forEach(t => t.setAttribute('aria-pressed', String(t.dataset.tool === name)));
+  document.querySelectorAll('.pane').forEach(p => p.hidden = p.dataset.pane !== name);
+  if (name === 'review') refreshChecks();
+  if (name === 'write') refreshTargets();
+  requestAnimationFrame(() => { layout(); measure(); if (scrollId && $(scrollId)) $(scrollId).scrollIntoView({ block: 'center' }); });
+}
+function closePanel() {
+  closeSugg();
+  clearReplace();
+  $('app').classList.add('panel-closed');
+  document.querySelectorAll('.tool').forEach(t => t.setAttribute('aria-pressed', 'false'));
+  requestAnimationFrame(() => { layout(); measure(); });
+}
+
+function xyzText() {
+  const x = $('xyzX').value.trim(), y = $('xyzY').value.trim(), z = $('xyzZ').value.trim();
+  if (!x && !y && !z) return '';
+  let r = x ? esc(x.charAt(0).toUpperCase() + x.slice(1)) : '';
+  if (y) r += (r ? ' ' : '') + `<b>${esc(y)}</b>`;
+  if (z) r += (r ? ', ' : '') + esc(z);
+  return r.replace(/[\s,]+$/, '') + (/[.!?]$/.test(r) ? '' : '.');
+}
+function updateXyz() {
+  const html = xyzText();
+  $('xyzResult').classList.toggle('empty', !html);
+  $('xyzResult').innerHTML = html || 'Your bullet appears here as you type.';
+}
+let xyzReplace = null;
+function clearReplace() {
+  if (!xyzReplace) return;
+  xyzReplace = null;
+  const b = $('xyzAdd');
+  if (b) b.textContent = 'Add bullet to resume';
+}
+function helpWrite(i, j) {
+  openTool('write');
+  xyzReplace = { i, j };
+  const sel = $('xyzTarget');
+  if (sel.options.length > i) sel.value = String(i);
+  $('xyzAdd').textContent = 'Replace this bullet';
+}
+function refreshTargets() {
+  const sel = $('xyzTarget'), roles = current.type === 'cover-letter' ? [] : (current.experience || []);
+  const prev = sel.value;
+  sel.innerHTML = roles.length ? roles.map((r, i) => `<option value="${i}">${esc(r.role)}${r.company ? ', ' + esc(r.company) : ''}</option>`).join('') : '<option value="">Add a role to the page first</option>';
+  if (prev && +prev < roles.length) sel.value = prev;
+  if (xyzReplace && sel.value !== String(xyzReplace.i)) clearReplace();
+  sel.disabled = !roles.length;
+  $('xyzAdd').disabled = !roles.length;
+}
+function addXyz() {
+  const html = xyzText();
+  if (!html) { toast('Fill in at least the first question.'); $('xyzX').focus(); return; }
+  if (xyzReplace && current.experience[xyzReplace.i]) {
+    const r = current.experience[xyzReplace.i], j = xyzReplace.j;
+    if (r.bullets && j < r.bullets.length) { r.bullets[j] = html; changed(true); toast('Replaced the bullet'); }
+    else { r.bullets.unshift(html); changed(true); toast(`Added to ${r.role}`); }
+    clearReplace(); refreshTargets(); return;
+  }
+  const i = +$('xyzTarget').value, role = current.experience[i];
+  role.bullets.unshift(html);
+  changed(true);
+  toast(`Added to ${role.role}`);
+}
+function expandVerbs() { const g = $('verbGroups'); if (g.hidden) $('verbsToggle').click(); }
+function pickVerb() {
+  openTool('write');
+  expandVerbs();
+  const t = $('verbsToggle');
+  if (t) { t.scrollIntoView({ block: 'center' }); t.focus({ preventScroll: true }); }
+}
+
+function runMatch() {
+  const jd = $('jobDesc').value.trim();
+  if (!jd) { toast('Paste a job post first.'); $('jobDesc').focus(); return; }
+  const freq = {};
+  jd.toLowerCase().replace(/[^a-z0-9+#.\-']/g, ' ').split(/\s+/).map(w => w.replace(/^[.\-']+|[.\-']+$/g, '')).filter(w => w.length > 2 && !STOP_WORDS.has(w) && !/^\d+$/.test(w)).forEach(w => freq[w] = (freq[w] || 0) + 1);
+  const top = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 35).map(e => e[0]);
+  const text = $('resumeSheet').innerText.toLowerCase();
+  const has = w => new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(text);
+  const matched = top.filter(has), missing = top.filter(w => !has(w));
+  const pct = top.length ? Math.round(matched.length / top.length * 100) : 0;
+  $('matchOut').hidden = false;
+  $('matchSummary').innerHTML = `Your resume uses <b>${matched.length} of ${top.length}</b> key words from this post.`;
+  $('matchMeter').firstElementChild.style.width = pct + '%';
+  $('matchMeter').classList.toggle('over', pct < 45);
+  const chip = (w, cls) => `<button class="chip ${cls}" data-copy="${esc(w)}">${esc(w)}</button>`;
+  $('missingChips').innerHTML = missing.map(w => chip(w, 'missing')).join('') || '<span class="note">None. Nice work.</span>';
+  $('matchedChips').innerHTML = matched.map(w => chip(w, '')).join('') || '<span class="note">None yet.</span>';
+}
+
+function copy(text, label) {
+  const done = () => toast(`Copied “${label || text}”`);
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => toast('Copying is blocked in this browser. Select the text instead.'));
+  else toast('Copying is blocked in this browser. Select the text instead.');
+}
+
+function refreshChecks() {
+  const ul = $('checks');
+  if (!ul || !current) return;
+  const items = [];
+  const cover = current.type === 'cover-letter';
+  const fitName = lastFit.pages === 2 ? 'Fits on two pages' : 'Fits on one page';
+  items.push(lastFit.over ? ['warn', fitName, `About ${lastFit.lines} line${lastFit.lines > 1 ? 's' : ''} over. Try Shrink to fit in Design.`] : ['ok', fitName, '']);
+  const fsNow = (current.styling || {}).fontSize || (cover ? 10.5 : 10);
+  items.push(fsNow < 9.5 ? ['warn', 'Text is easy to read', `Text is ${fsNow} pt. Below 9.5 pt is hard to read: cut a line${cover ? '' : ' or allow two pages'} instead.`] : ['ok', 'Text is easy to read', '']);
+  const email = (current.header && current.header.email) || '';
+  items.push(/example\.com$/i.test(email) || !email ? ['warn', 'Your own contact details', 'The email is still a sample address. Click it on the page to change it.'] : ['ok', 'Your own contact details', '']);
+  if (!cover) {
+    const bullets = (current.experience || []).flatMap(e => e.bullets || []).map(b => b.replace(/<[^>]+>/g, '').trim());
+    const weak = bullets.filter(b => /^(responsible for|helped|assisted|worked on|tasked with|duties included|participated in|involved in)\b/i.test(b));
+    items.push(weak.length ? ['warn', 'Bullets open with a strong verb', `${weak.length} bullet${weak.length > 1 ? 's start' : ' starts'} with a weak opener like “Responsible for”. See Strong verbs in the Write tab.`] : ['ok', 'Bullets open with a strong verb', '']);
+    const first = ((current.experience || [])[0] || {}).bullets || [];
+    const numbered = first.slice(0, 2).filter(b => /\d/.test(b)).length;
+    items.push(first.length && numbered === Math.min(2, first.length) ? ['ok', 'Your top bullets have numbers', ''] : ['warn', 'Your top bullets have numbers', 'Put a number in the first two bullets of your latest role: a percentage, a count or money.']);
+  }
+  const manual = [['m1', 'Your headline matches the job title you are applying for'], ['m2', cover ? 'You named the company and the role' : 'Skills are grouped, not one long list']];
+  const state = (() => { try { return JSON.parse(store.get('rs_checks_v1') || '{}'); } catch (e) { return {}; } })();
+  ul.innerHTML = items.map(([k, t, why]) => `<li><span class="icon ${k}" aria-hidden="true">${k === 'ok' ? '✓' : '!'}</span><span><span class="sr-only">${k === 'ok' ? 'Done: ' : 'To fix: '}</span>${esc(t)}${why ? `<span class="why">${esc(why)}</span>` : ''}</span></li>`).join('')
+    + manual.map(([id, t]) => `<li><input type="checkbox" id="${id}" ${state[current.id + id] ? 'checked' : ''}><label for="${id}">${esc(t)}<span class="why">Check this one yourself.</span></label></li>`).join('');
+  manual.forEach(([id]) => $(id).onchange = e => { state[current.id + id] = e.target.checked; store.set('rs_checks_v1', JSON.stringify(state)); });
+}
+
+/* ---------- Documents ---------- */
+function updateDocButton() {
+  if (!current) return;
+  $('docWho').textContent = displayName(current);
+  $('docWhat').textContent = current.name || '';
+  const tag = $('docTag');
+  tag.hidden = !(BUILTIN_IDS.has(current.id) || current.type === 'cover-letter');
+  tag.textContent = current.type === 'cover-letter' ? 'Cover letter' : 'Sample';
+}
+function buildDocMenu() {
+  const mine = presets.filter(p => !BUILTIN_IDS.has(p.id)), samples = presets.filter(p => BUILTIN_IDS.has(p.id));
+  const item = p => `<button role="menuitemradio" aria-checked="${p.id === current.id}" aria-current="${p.id === current.id}" data-open="${esc(p.id)}">${esc(displayName(p))}<span class="sub">${esc(p.type === 'cover-letter' ? 'Cover letter' : (p.name || '').split(':')[0])}</span></button>`;
+  $('docMenu').innerHTML = `
+    <button role="menuitem" class="lead" data-act="import">Import your resume…</button>
+    <button role="menuitem" data-act="blank">Start a blank resume</button>
+    ${mine.length ? `<h4>Your resumes</h4>${mine.map(item).join('')}` : ''}
+    ${samples.length ? `<h4>Samples (made-up people)</h4>${samples.map(item).join('')}` : ''}
+    <hr>
+    <button role="menuitem" data-act="duplicate">Duplicate this one</button>
+    <button role="menuitem" data-act="rename">Rename…</button>
+    <button role="menuitem" data-act="delete" class="danger" ${presets.length <= 1 ? 'disabled' : ''}>Delete…</button>`;
+}
+function uid(base) { let id = String(base || 'resume').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'resume'; let out = id; while (presets.some(p => p.id === out)) out = id + '-' + Math.random().toString(36).slice(2, 6); return out; }
+function addPreset(p, quiet) { presets.push(p); persistNow(); select(p.id, quiet); }
+function docAction(act) {
+  if (act === 'import') return openImport();
+  if (act === 'blank') {
+    const base = clone(BUILTIN_PRESETS[0]);
+    addPreset({ id: uid('my-resume'), name: 'My resume', type: 'resume', header: { name: 'YOUR NAME', tagline: 'Job title you want', location: 'City, State', email: 'you@email.com' }, summary: 'One or two sentences on who you are and the result you are known for.', experience: [{ role: 'Job title', company: 'Company', companySubtitle: '', meta: '2023 – Present · City', bullets: ['What you achieved, measured by a number, by doing what.'] }], selectedProjects: [], hackathons: [], education: [{ title: '<b>Degree or program</b> — School name', meta: '2019 – 2023' }], skills: [{ category: 'Skills', items: 'Skill · Skill · Tool' }], styling: base.styling });
+    return toast('Started a blank resume. Click any text to fill it in.');
+  }
+  if (act === 'duplicate') { const c = clone(current); c.id = uid(current.id + '-copy'); c.name = (current.name || displayName(current)) + ' (copy)'; addPreset(c, true); return toast('Duplicated. You are now editing the copy.'); }
+  if (act === 'rename') { const n = prompt('Name this resume', current.name || ''); if (n && n.trim()) { current.name = n.trim(); save(); updateDocButton(); toast('Renamed'); } return; }
+  if (act === 'delete') {
+    if (presets.length <= 1) return;
+    if (!confirm(`Delete “${current.name || displayName(current)}”? This can't be undone.`)) return;
+    presets = presets.filter(p => p.id !== current.id); persistNow(); select(presets[0].id, true); return toast('Deleted');
+  }
+  if (act === 'pdf') return requestDownload('pdf');
+  if (act === 'docx') return requestDownload('docx');
+  if (act === 'txt') return requestDownload('txt');
+  if (act === 'markdown') return requestDownload('markdown');
+  if (act === 'json') return exportJson();
+  if (act === 'tour') return openTour();
+  if (act === 'plain') return openPlain();
+  if (act === 'feedback') return openFeedback();
+  if (act === 'restore') {
+    if (!confirm('Restore the sample resumes? Your own resumes are kept; edits to the samples are undone.')) return;
+    const mine = presets.filter(p => !BUILTIN_IDS.has(p.id));
+    presets = clone(BUILTIN_PRESETS).concat(mine); persistNow(); select(current && presets.some(p => p.id === current.id) ? current.id : presets[0].id, true);
+    return toast('Samples restored');
+  }
+}
+
+/* ---------- Menus ---------- */
+let openMenu = null;
+function toggleMenu(btn, menu) {
+  if (openMenu === menu) return closeMenus();
+  closeMenus();
+  if (menu.id === 'docMenu') buildDocMenu();
+  menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); openMenu = menu; menu._btn = btn;
+  placeMenus();
+  const first = menu.querySelector('button:not(:disabled), a'); if (first) first.focus();
+}
+function placeMenus() {
+  if (!openMenu) return;
+  const r = openMenu._btn.getBoundingClientRect(), w = openMenu.offsetWidth;
+  let left = openMenu.id === 'docMenu' ? r.left : r.right - w;
+  left = Math.max(8, Math.min(left, innerWidth - w - 8));
+  openMenu.style.left = left + 'px'; openMenu.style.top = (r.bottom + 6) + 'px'; openMenu.style.position = 'fixed';
+}
+function closeMenus(focusBtn) {
+  if (!openMenu) return;
+  openMenu.hidden = true; openMenu._btn.setAttribute('aria-expanded', 'false');
+  if (focusBtn) openMenu._btn.focus();
+  openMenu = null;
+}
+
+/* ---------- Export ---------- */
+function plain(html) { const d = document.createElement('div'); d.innerHTML = cleanHtml(html); return d.textContent.trim(); }
+function fileBase() { return (displayName(current).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'resume') + (current.type === 'cover-letter' ? '-cover-letter' : '-resume'); }
+function exportJson() { download(new Blob([JSON.stringify(current, null, 2)], { type: 'application/json' }), `${fileBase()}-backup.json`); toast('Downloaded a backup'); }
+
+function sectionsFor(p) {
+  const T = Object.assign({}, DEFAULT_TITLES, p.sectionTitles || {});
+  return { T, exp: p.experience || [], proj: p.selectedProjects || [], edu: p.education || [], hack: p.hackathons || [], skills: p.skills || [], extras: p.extras || [] };
+}
+function plainTextOf(p) {
+  const h = p.header || {}, L = [];
+  L.push(displayName(p).toUpperCase());
+  if (h.tagline) L.push(h.tagline);
+  L.push([h.location, h.phone, h.email, h.website, h.linkedin, h.github].filter(Boolean).join(' | '), '');
+  if (p.type === 'cover-letter') {
+    L.push(p.date || '', '', p.recipient || '', '', ...(p.paragraphs || []).flatMap(x => [plain(x), '']), p.signoff || '');
+  } else {
+    const { T, exp, proj, edu, hack, skills, extras } = sectionsFor(p);
+    const head = t => L.push(plain(t).toUpperCase(), '');
+    if (sectionPresent(p, 'summary') && !isHidden(p, 'summary')) { head('Summary'); L.push(plain(p.summary), ''); }
+    visibleKeys(p).forEach(k => {
+      if (k === 'experience' && exp.length) { head(T.experience); exp.forEach(e => { L.push([e.role, e.company].filter(Boolean).join(', ') + (e.meta ? ` (${e.meta})` : '')); (e.bullets || []).forEach(b => L.push('- ' + plain(b))); L.push(''); }); }
+      if (k === 'projects') { head(T.projects); proj.forEach(x => { L.push([x.title, x.subtitle].filter(Boolean).join(' ') + (x.linkText ? ` (${x.linkText})` : '')); (x.bullets || []).forEach(b => L.push('- ' + plain(b))); L.push(''); }); }
+      if (k === 'education') { head(T.education); edu.forEach(x => L.push('- ' + plain(x.title) + (x.meta ? ` (${x.meta})` : ''))); L.push(''); }
+      if (k === 'awards') { head(T.awards); hack.forEach(x => L.push('- ' + plain(x.title) + (x.meta ? ` (${x.meta})` : ''))); L.push(''); }
+      if (k === 'skills') { head(T.skills); skills.forEach(x => L.push(`${x.category}: ${x.items}`)); L.push(''); }
+      if (k.startsWith('x:')) { const x = extras.find(e => 'x:' + e.id === k); if (x) { head(x.title); (x.items || []).forEach(b => L.push('- ' + plain(b))); L.push(''); } }
+    });
+  }
+  return L.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+}
+function exportText() {
+  download(new Blob([plainTextOf(current)], { type: 'text/plain;charset=utf-8' }), `${fileBase()}.txt`);
+  toast('Downloaded as plain text');
+}
+function openPlain() {
+  closeMenus();
+  $('plainPre').textContent = plainTextOf(current);
+  $('plainColsNote').hidden = current.type === 'cover-letter' || (current.styling || {}).layout !== 'columns';
+  $('plainDlg').showModal();
+  $('plainPre').scrollTop = 0;
+}
+
+let docxFont = 'Arial';
+const WORD_FONT = f => /Merriweather/.test(f) ? 'Georgia' : /Inter/.test(f) ? 'Calibri' : /JetBrains/.test(f) ? 'Consolas' : 'Arial';
+function runsFrom(html, base = { font: docxFont }) {
+  const D = window.docx, runs = [], d = document.createElement('div');
+  d.innerHTML = cleanHtml(html);
+  const walk = (node, fmt) => node.childNodes.forEach(c => {
+    if (c.nodeType === 3) { if (c.textContent) runs.push(new D.TextRun({ text: c.textContent.replace(/\s+/g, ' '), ...base, ...fmt })); return; }
+    const t = c.tagName.toLowerCase();
+    if (t === 'br') return runs.push(new D.TextRun({ break: 1 }));
+    walk(c, { ...fmt, ...((t === 'b' || t === 'strong') && { bold: true }), ...((t === 'i' || t === 'em') && { italics: true }), ...(t === 'u' && { underline: {} }) });
+  });
+  walk(d, {});
+  return runs;
+}
+async function exportDocx() {
+  toast('Preparing your Word file…');
+  try { await loadScript(DOCX_LIB); } catch (e) { return toast('The Word exporter couldn’t load. Check your connection and try again.'); }
+  try {
+    const D = window.docx, p = current, s = p.styling || {}, h = p.header || {};
+    docxFont = WORD_FONT(s.fontFamily || '');
+    const color = (s.themeColor || '#a97f17').replace('#', ''), mute = '555555';
+    const size = Math.round((s.fontSize || (p.type === 'cover-letter' ? 10.5 : 10)) * 2);
+    const side = Math.round((s.marginSide || (p.type === 'cover-letter' ? 0.65 : 0.5)) * 1440), width = 12240 - side * 2;
+    const T = (text, o = {}) => new D.TextRun({ text: String(text ?? ''), font: docxFont, ...o });
+    const P = (children, o = {}) => new D.Paragraph({ children, ...o });
+    const kids = [];
+    kids.push(P([T(displayName(p), { bold: true, size: 44 })], { spacing: { after: 20 } }));
+    if (h.tagline) kids.push(P([T(h.tagline, { bold: true, color, size: size + 4 })], { spacing: { after: 40 } }));
+    kids.push(P([T([h.location, h.phone, h.email, h.website, h.linkedin, h.github].filter(Boolean).join('  ·  '), { color: mute })],
+      { spacing: { after: 160 }, border: { bottom: { style: D.BorderStyle.SINGLE, size: 8, color: '111111', space: 4 } } }));
+    const heading = t => P([T(plain(String(t)).toUpperCase(), { bold: true, color, size: size - 2, characterSpacing: 16 })],
+      { keepNext: true, keepLines: true, spacing: { before: 180, after: 70 }, border: { bottom: { style: D.BorderStyle.SINGLE, size: 4, color, space: 2 } } });
+    const bullet = html => P(runsFrom(html), { keepLines: true, bullet: { level: 0 }, spacing: { after: 30 } });
+    const row = (left, right) => P([...left, ...(right ? [new D.TextRun({ children: [new D.Tab(), String(right)], color: mute, font: docxFont })] : [])], { keepNext: true, keepLines: true, tabStops: [{ type: D.TabStopType.RIGHT, position: width }], spacing: { before: 90, after: 30 } });
+    if (p.type === 'cover-letter') {
+      kids.push(P([T(p.date || '', { color: mute })], { spacing: { before: 240, after: 200 } }));
+      kids.push(P([T(p.recipient || '', { bold: true })], { spacing: { after: 200 } }));
+      (p.paragraphs || []).forEach(x => kids.push(P(runsFrom(x), { spacing: { after: 200 } })));
+      kids.push(P(String(p.signoff || '').split('\n').map((l, i) => T(l, i ? { break: 1 } : {})), { spacing: { before: 240 } }));
+    } else {
+      const { T: TT, exp, proj, edu, hack, skills, extras } = sectionsFor(p);
+      if (sectionPresent(p, 'summary') && !isHidden(p, 'summary')) kids.push(P(runsFrom(p.summary), { spacing: { after: 60 } }));
+      visibleKeys(p).forEach(k => {
+      if (k === 'experience' && exp.length) { kids.push(heading(TT.experience)); exp.forEach(e => { kids.push(row([T(e.role, { bold: true }), ...(e.company ? [T('  ·  ', { color: mute }), T(e.company, { bold: true, color })] : []), ...(e.companySubtitle ? [T(' ' + e.companySubtitle, { color: mute })] : [])], e.meta)); (e.bullets || []).forEach(b => kids.push(bullet(b))); }); }
+      if (k === 'projects') { kids.push(heading(TT.projects)); proj.forEach(x => { kids.push(row([T(x.title, { bold: true, color }), ...(x.subtitle ? [T(' ' + x.subtitle, { color: mute })] : []), ...(x.linkText ? [T('  ·  ' + x.linkText, { color })] : [])])); (x.bullets || []).forEach(b => kids.push(bullet(b))); }); }
+      if (k === 'education') { kids.push(heading(TT.education)); edu.forEach(x => kids.push(row(runsFrom(x.title), x.meta))); }
+      if (k === 'awards') { kids.push(heading(TT.awards)); hack.forEach(x => kids.push(row(runsFrom(x.title), x.meta))); }
+      if (k === 'skills') { kids.push(heading(TT.skills)); skills.forEach(x => kids.push(P([T(x.category + ': ', { bold: true }), T(x.items)], { spacing: { after: 30 } }))); }
+      if (k.startsWith('x:')) { const x = extras.find(e => 'x:' + e.id === k); if (x) { kids.push(heading(x.title)); (x.items || []).forEach(b => kids.push(bullet(b))); } }
+      });
+    }
+    const doc = new D.Document({
+      creator: 'Resume Studio', title: displayName(p),
+      styles: { default: { document: { run: { font: WORD_FONT(s.fontFamily || ''), size } } } },
+      sections: [{ properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: Math.round((s.marginTop || 0.4) * 1440), bottom: Math.round((s.marginBottom || 0.4) * 1440), left: side, right: side } } }, children: kids }]
+    });
+    download(await D.Packer.toBlob(doc), `${fileBase()}.docx`);
+    toast('Downloaded as a Word file');
+  } catch (e) { console.error(e); toast('The Word file couldn’t be made. Try PDF or plain text instead.'); }
+}
+function exportMarkdown() {
+  const p = current, h = p.header || {}, T = Object.assign({}, DEFAULT_TITLES, p.sectionTitles || {});
+  let md = `# ${displayName(p)}\n`;
+  if (h.tagline) md += `**${h.tagline}**\n\n`;
+  md += [h.location, h.phone, h.email, h.website, h.linkedin, h.github].filter(Boolean).join(' | ') + '\n\n';
+  if (p.type === 'cover-letter') {
+    md += `${p.date || ''}\n\n${p.recipient || ''}\n\n` + (p.paragraphs || []).map(plain).join('\n\n') + `\n\n${p.signoff || ''}\n`;
+  } else {
+    if (sectionPresent(p, 'summary') && !isHidden(p, 'summary')) md += `## Summary\n${plain(p.summary)}\n\n`;
+    visibleKeys(p).forEach(k => {
+    if (k === 'experience' && (p.experience || []).length) { md += `## ${T.experience}\n`; p.experience.forEach(e => { md += `### ${e.role}, ${e.company} (${e.meta || ''})\n`; (e.bullets || []).forEach(b => md += `- ${plain(b)}\n`); md += '\n'; }); }
+    if (k === 'projects') { md += `## ${T.projects}\n`; p.selectedProjects.forEach(pj => { md += `### ${pj.title} ${pj.subtitle || ''}\n`; (pj.bullets || []).forEach(b => md += `- ${plain(b)}\n`); md += '\n'; }); }
+    if (k === 'education') { md += `## ${T.education}\n`; p.education.forEach(x => md += `- ${plain(x.title)} (${x.meta || ''})\n`); md += '\n'; }
+    if (k === 'awards') { md += `## ${T.awards}\n`; p.hackathons.forEach(x => md += `- ${plain(x.title)} (${x.meta || ''})\n`); md += '\n'; }
+    if (k === 'skills') { md += `## ${T.skills}\n`; p.skills.forEach(s => md += `**${s.category}:** ${s.items}\n\n`); }
+    if (k.startsWith('x:')) { const x = (p.extras || []).find(e => 'x:' + e.id === k); if (x) { md += `## ${plain(x.title)}\n`; (x.items || []).forEach(b => md += `- ${plain(b)}\n`); md += '\n'; } }
+    });
+  }
+  download(new Blob([md], { type: 'text/markdown' }), `${fileBase()}.md`);
+  toast('Downloaded as Markdown');
+}
+function download(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
+function downloadPdf() {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  closeMenus();
+  toast(isMobile() ? 'Your print screen opens next. Choose Save to Files or Save as PDF.' : 'In the print window, choose “Save as PDF”.');
+  setTimeout(() => window.print(), 300);
+}
+
+/* ---------- Download checks, PDF tip, feedback ---------- */
+let pendingDl = null;
+function sampleContactIssue() {
+  const h = current.header || {};
+  return BUILTIN_IDS.has(current.id) || /example\.com$/i.test(h.email || '') || (h.name || '').trim() === 'YOUR NAME';
+}
+function requestDownload(kind) {
+  closeMenus();
+  if (kind === 'json') return exportJson();
+  const issues = [];
+  if (sampleContactIssue()) issues.push({ key: 'contact', text: 'Your resume still has sample contact details.' });
+  if (lastFit.over) { const n = lastFit.pages; issues.push({ key: 'pages', text: `About ${lastFit.lines} line${lastFit.lines > 1 ? 's' : ''} over ${n === 2 ? 'two pages' : 'one page'}.` }); }
+  if (!issues.length) return proceedDownload(kind);
+  pendingDl = kind;
+  $('preList').innerHTML = issues.map(o => `<li>${esc(o.text)}<button class="fix" data-fix="${o.key}">Fix it</button></li>`).join('');
+  $('preDlg').showModal();
+}
+function proceedDownload(kind) {
+  if (kind === 'pdf') return maybeShowPdfTip();
+  if (kind === 'docx') return exportDocx();
+  if (kind === 'txt') return exportText();
+  if (kind === 'markdown') return exportMarkdown();
+}
+function fixPreIssue(key) {
+  $('preDlg').close();
+  if (key === 'contact') {
+    const t = document.querySelector('#resumeSheet [data-n="contact"] [contenteditable]');
+    if (t) { t.focus(); const r = document.createRange(); r.selectNodeContents(t); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+  } else if (key === 'pages') openTool('design', 'pageSeg');
+}
+const PDF_STEPS_DESK = ['Set Destination (or Printer) to Save as PDF.', 'Under More settings, turn off Headers and footers.'];
+const PDF_STEPS_PHONE = ['Your print screen opens next.', 'Choose Save to Files, Save as PDF, or a printer.'];
+function maybeShowPdfTip() {
+  if (store.get(K_PDF)) return downloadPdf();
+  $('pdfTipOff').checked = false;
+  $('pdfSteps').innerHTML = (isMobile() ? PDF_STEPS_PHONE : PDF_STEPS_DESK).map(s => `<li>${esc(s)}</li>`).join('');
+  $('pdfDlg').showModal();
+}
+function feedbackHref(text, base) {
+  const b = (base !== undefined ? base : FEEDBACK_URL);
+  const t = String(text || '').slice(0, 60);
+  return b + '?template=feature_request.md&labels=idea&title=' + encodeURIComponent('Idea: ' + t) + '&body=' + encodeURIComponent(String(text || ''));
+}
+function syncFeedback() {
+  const show = !!FEEDBACK_URL;
+  document.querySelectorAll('[data-feedback]').forEach(el => { el.hidden = !show; });
+}
+function openFeedback() {
+  closeMenus();
+  $('feedbackDlg').showModal();
+}
+
+/* ---------- Import ---------- */
+function openImport() {
+  closeMenus();
+  $('importStatus').textContent = ''; $('importStatus').className = 'status';
+  $('importFile').value = '';
+  $('importDlg').showModal();
+}
+function importStatus(msg, err) { $('importStatus').textContent = msg; $('importStatus').className = 'status' + (err ? ' err' : ''); }
+
+const loaded = {};
+function loadScript(src) {
+  return loaded[src] = loaded[src] || new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load')); document.head.appendChild(s); });
+}
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs';
+const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
+const MAMMOTH = 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js';
+const DOCX_LIB = 'https://cdn.jsdelivr.net/npm/docx@9.0.2/build/index.umd.js';
+
+async function pdfToLines(buf) {
+  const pdfjs = await import(PDFJS);
+  pdfjs.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+  const doc = await pdfjs.getDocument({ data: buf, isEvalSupported: false }).promise;
+  const lines = [];
+  for (let n = 1; n <= doc.numPages; n++) {
+    const page = await doc.getPage(n);
+    const tc = await page.getTextContent();
+    const rows = [];
+    tc.items.forEach(it => {
+      if (!it.str || !it.str.trim()) return;
+      const x = it.transform[4], y = it.transform[5], hgt = Math.abs(it.transform[3]) || 10;
+      let row = rows.find(r => Math.abs(r.y - y) < Math.max(2, hgt * 0.35));
+      if (!row) rows.push(row = { y, items: [] });
+      row.items.push({ x, w: it.width || 0, s: it.str });
+    });
+    rows.sort((a, b) => b.y - a.y).forEach(r => {
+      r.items.sort((a, b) => a.x - b.x);
+      let out = '', end = null;
+      r.items.forEach(i => { if (end !== null && i.x - end > 1.5 && !/\s$/.test(out) && !/^\s/.test(i.s)) out += i.x - end > 18 ? '   ' : ' '; out += i.s; end = i.x + i.w; });
+      lines.push(out.replace(/\s{4,}/g, '   ').trim());
+    });
+  }
+  return lines;
+}
+async function docxToLines(buf) {
+  await loadScript(MAMMOTH);
+  const { value } = await window.mammoth.convertToHtml({ arrayBuffer: buf });
+  const d = document.createElement('div'); d.innerHTML = value;
+  const lines = [];
+  d.querySelectorAll('p, li, h1, h2, h3, h4, h5, h6').forEach(el => {
+    if (el.tagName === 'P' && el.closest('li')) return;
+    const t = el.textContent.replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    lines.push(el.tagName === 'LI' ? '• ' + t : t);
+  });
+  return lines;
+}
+
+async function importFile(file) {
+  if (!file) return;
+  const name = file.name || 'file', ext = name.toLowerCase().split('.').pop();
+  if (file.size > 15 * 1024 * 1024) return importStatus('That file is over 15 MB. Choose a smaller file, or paste the text instead.', true);
+  importStatus(`Reading ${name}…`);
+  try {
+    if (ext === 'json') return importJson(await file.text(), name);
+    let lines;
+    if (ext === 'pdf') lines = await pdfToLines(await file.arrayBuffer());
+    else if (ext === 'docx') lines = await docxToLines(await file.arrayBuffer());
+    else if (ext === 'txt' || ext === 'md' || file.type.startsWith('text/')) lines = (await file.text()).split(/\r?\n/);
+    else if (ext === 'doc') return importStatus('Old Word files (.doc) can’t be read. In Word, choose File › Save As › .docx, then import that.', true);
+    else return importStatus('That file type can’t be read. Choose a PDF, Word (.docx), text or .json file.', true);
+    finishImport(lines, name);
+  } catch (e) {
+    console.error(e);
+    const offline = e && e.message === 'load' || /dynamically imported module|Failed to fetch/i.test(String(e && e.message));
+    importStatus(offline ? 'The file reader couldn’t load. Check your internet connection, or paste the text instead.' : `${name} couldn’t be read. If it’s password-protected or damaged, paste the text instead.`, true);
+  }
+}
+function finishImport(lines, source) {
+  lines = lines.map(l => String(l).replace(/ /g, ' ').replace(/[ \t]+/g, ' ').trim());
+  if (lines.filter(Boolean).join(' ').length < 40) {
+    return importStatus(source.toLowerCase().endsWith('.pdf') ? 'This PDF has no selectable text, so it can’t be read (it may be a scan). Paste the text instead, or import the Word version.' : 'There’s not enough text to import. Check the file, or paste the text instead.', true);
+  }
+  const preset = parseResume(lines, source);
+  addPreset(preset, true);
+  $('importDlg').close();
+  const found = [preset.experience.length && `${preset.experience.length} role${preset.experience.length > 1 ? 's' : ''}`, (preset.education || []).length && 'education', (preset.skills || []).length && 'skills'].filter(Boolean);
+  showBanner(`Imported ${source}${found.length ? ` with ${found.join(', ')}` : ''}. Check each section: layouts from other tools don’t always come through cleanly, especially two-column PDFs.`);
+}
+function importJson(text, source) {
+  let data;
+  try { data = JSON.parse(text); } catch (e) { return importStatus(`${source} isn’t a valid backup file.`, true); }
+  const list = (Array.isArray(data) ? data : [data]).filter(p => p && typeof p === 'object' && (p.header || p.paragraphs || p.experience));
+  if (!list.length) return importStatus(`${source} isn’t a Resume Studio backup.`, true);
+  list.forEach(p => { p.id = uid(p.id || p.name || 'imported'); p.type = p.type === 'cover-letter' ? 'cover-letter' : 'resume'; p.name = String(p.name || displayName(p)); presets.push(p); });
+  persistNow(); select(list[0].id, true);
+  $('importDlg').close();
+  toast(list.length > 1 ? `Imported ${list.length} documents` : `Imported ${displayName(list[0])}`);
+}
+
+/* Turns plain resume text into sections. Heuristic: headings, bullets and dates. */
+const HEADINGS = [
+  ['summary', /^(summary|professional summary|career summary|profile|professional profile|about|about me|objective|career objective|overview|personal statement)$/],
+  ['experience', /^(experience|work experience|professional experience|relevant experience|employment|employment history|work history|career history|professional background)$/],
+  ['projects', /^(projects?|selected projects?|key projects?|personal projects?|side projects?|portfolio)$/],
+  ['education', /^(education|education and training|education & training|academic background|academics|qualifications)$/],
+  ['skills', /^(skills|technical skills|core skills|key skills|skills (and|&) (competencies|tools|abilities)|competencies|core competencies|technologies|tools|areas of expertise|expertise|tech stack)$/],
+  ['awards', /^(awards|honors|honours|achievements|accomplishments|certifications?|certificates?|licenses?( (and|&) certifications?)?|awards? (and|&) (honors|certifications?)|certifications? (and|&) awards?|awards?, certifications? (and|&) honors)$/]
+];
+const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?';
+const DATE_ONE = `(?:${MONTH}\\s*)?(?:(?:0?[1-9]|1[0-2])\\/)?(?:19|20)\\d{2}`;
+const DATE_RE = new RegExp(`(${DATE_ONE}\\s*(?:-|–|—|to)\\s*(?:${DATE_ONE}|present|current|now|today)|${DATE_ONE})`, 'i');
+const BULLET_RE = /^\s*(?:[•●▪■◦○‣∙·*–—›>➢➤✓✔\uf0b7\uf0a7\uf076\uf0d8\uf0fc-]\s*|\d{1,2}[.)]\s+)(?=\S)/;
+function headingKind(line) {
+  const t = line.trim();
+  if (!t || t.length > 48 || BULLET_RE.test(t)) return null;
+  const k = t.toLowerCase().replace(/[:\-–—\s]+$/, '').replace(/\s+/g, ' ');
+  for (const [kind, re] of HEADINGS) if (re.test(k)) return kind;
+  if (/^[A-Z][A-Z &/,'+-]{2,40}$/.test(t) && t.split(/\s+/).length <= 4 && !DATE_RE.test(t)) return 'other';
+  return null;
+}
+function splitDate(line) {
+  const m = line.match(DATE_RE);
+  if (!m) return { text: line.trim(), date: '' };
+  const text = (line.slice(0, m.index) + ' ' + line.slice(m.index + m[0].length)).replace(/\s*[|,·•–—-]\s*$/, '').replace(/^\s*[|,·•–—-]\s*/, '').replace(/\(\s*\)/, '').replace(/\s{2,}/g, ' ').trim();
+  return { text, date: m[0].replace(/\s*(-|–|—|to)\s*/i, ' – ').trim() };
+}
+function splitTwo(text) {
+  const parts = text.split(/\s+(?:at|@)\s+|\s*[|·•]\s*|\s{3,}|\s+[–—-]\s+|,\s+(?=[A-Z])/).map(s => s.trim()).filter(Boolean);
+  return [parts[0] || '', parts.slice(1).join(', ')];
+}
+function parseResume(rawLines, source) {
+  const lines = rawLines.filter((l, i, a) => l || (a[i - 1] && a[i - 1] !== ''));
+  const header = [], sections = [];
+  let cur = null;
+  lines.forEach(l => {
+    if (!l) return;
+    const kind = headingKind(l);
+    if (kind && (kind !== 'other' || header.length > 1 || cur)) { cur = { kind, title: l.replace(/[:\s]+$/, ''), lines: [] }; sections.push(cur); }
+    else if (cur) cur.lines.push(l); else header.push(l);
+  });
+
+  const all = header.join('  ');
+  const pick = re => (all.match(re) || [''])[0];
+  const email = pick(/[\w.+-]+@[\w-]+\.[\w.-]+/);
+  const phone = pick(/(\+?\d{1,2}[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/);
+  const linkedin = pick(/(https?:\/\/)?(www\.)?linkedin\.com\/[^\s|,·•]+/i).replace(/^https?:\/\/(www\.)?/i, '');
+  const github = pick(/(https?:\/\/)?(www\.)?github\.com\/[^\s|,·•]+/i).replace(/^https?:\/\/(www\.)?/i, '');
+  const website = (all.match(/(https?:\/\/)?(www\.)?[a-z0-9-]+\.(dev|io|com|net|org|me|co|ai|design|app|xyz|site|page)(\/[^\s|,·•]*)?/gi) || []).map(u => u.replace(/^https?:\/\/(www\.)?/i, '')).find(u => !/linkedin|github|@/.test(u) && !email.includes(u)) || '';
+  const tokens = header.flatMap(l => l.split(/\s*[|·•]\s*|\s{2,}/)).map(t => t.trim()).filter(Boolean);
+  const location = tokens.find(t => /^[A-Z][a-zA-Z.' -]{1,30},\s*(?:[A-Z]{2}|[A-Z][a-z]+(?: [A-Z][a-z]+)?)$/.test(t) && !/@|\d/.test(t)) || '';
+  const name = (header[0] || 'Your name').replace(/\s*[|·•].*$/, '').trim();
+  const contactish = l => /@|linkedin|github|https?:|www\.|\d{3}[\s.-]?\d{4}/i.test(l) || (location && l.includes(location));
+  const tagline = header.slice(1).find(l => !contactish(l) && l.length < 90) || '';
+  const out = {
+    id: uid((name || 'imported') + ' imported'), name: source === 'pasted text' ? 'Imported from pasted text' : `Imported from ${source}`, type: 'resume', importedFrom: source,
+    header: { name, tagline, location, phone, email, website, websiteUrl: website ? 'https://' + website : '', linkedin, linkedinUrl: linkedin ? 'https://' + linkedin : '', github, githubUrl: github ? 'https://' + github : '' },
+    summary: '', experience: [], selectedProjects: [], education: [], hackathons: [], skills: [], extras: [], sectionTitles: {},
+    styling: clone(BUILTIN_PRESETS[0].styling)
+  };
+  const strip = l => l.replace(BULLET_RE, '').trim();
+  const isContinuation = (l, prev) => /^[a-z(&]/.test(l) || /[,;&]$|\b(and|or|of|to|the|with|for|in)$/i.test(prev);
+
+  const entries = (ls, maxHead) => {
+    const res = []; let e = null, lastBullet = false;
+    ls.forEach(l => {
+      if (BULLET_RE.test(l)) {
+        if (!e) res.push(e = { head: [], bullets: [] });
+        e.bullets.push(strip(l)); lastBullet = true;
+      } else if (lastBullet && e && isContinuation(l, e.bullets.at(-1))) {
+        e.bullets[e.bullets.length - 1] += ' ' + l;
+      } else if (e && (e.bullets.length || e.head.some(h => DATE_RE.test(h))) && !DATE_RE.test(l) && (l.length > 55 || /[.;!]$/.test(l))) {
+        e.bullets.push(l); lastBullet = true;
+      } else if (e && !e.bullets.length && e.head.length < maxHead) {
+        e.head.push(l); lastBullet = false;
+      } else {
+        res.push(e = { head: [l], bullets: [] }); lastBullet = false;
+      }
+    });
+    return res;
+  };
+
+  sections.forEach(sec => {
+    const k = sec.kind;
+    if (k !== 'other') out.sectionTitles[k] = sec.title.charAt(0).toUpperCase() + sec.title.slice(1).toLowerCase();
+    if (k === 'summary') { out.summary = esc(sec.lines.map(strip).join(' ')); return; }
+    if (k === 'experience' || k === 'projects') {
+      entries(sec.lines, 3).forEach(e => {
+        let date = '', texts = [];
+        e.head.forEach(h => { const s = splitDate(h); if (s.date && !date) date = s.date; if (s.text) texts.push(s.text); });
+        let [a, b] = splitTwo(texts[0] || '');
+        if (!b && texts.length > 1) b = texts.slice(1).join(', ');
+        if (k === 'experience') {
+          if (!a && !e.bullets.length) return;
+          out.experience.push({ role: a || 'Role', company: b, companySubtitle: '', meta: date, bullets: e.bullets.map(esc) });
+        } else {
+          out.selectedProjects.push({ title: a || 'Project', subtitle: [b, date].filter(Boolean).join(', '), linkText: '', linkUrl: '', bullets: e.bullets.map(esc) });
+        }
+      });
+      return;
+    }
+    if (k === 'education' || k === 'awards') {
+      const list = k === 'education' ? out.education : out.hackathons;
+      sec.lines.forEach(l => {
+        const bullet = BULLET_RE.test(l), s = splitDate(strip(l));
+        const prev = list.at(-1);
+        if (!s.text && s.date && prev && !prev.meta) { prev.meta = s.date; return; }
+        if (prev && (bullet && k === 'education' || (isContinuation(s.text, plain(prev.title)) && !s.date))) { prev.title += ' — ' + esc(s.text); if (s.date && !prev.meta) prev.meta = s.date; return; }
+        list.push({ title: `<b>${esc(s.text || l)}</b>`, meta: s.date });
+      });
+      return;
+    }
+    if (k === 'skills') {
+      const loose = [];
+      sec.lines.map(strip).forEach(l => {
+        const m = l.match(/^([^:]{2,40}):\s*(.+)$/);
+        if (m) out.skills.push({ category: m[1].trim(), items: m[2].split(/\s*[,;|•·]\s*/).filter(Boolean).join(' · ') });
+        else loose.push(...l.split(/\s*[,;|•·]\s*/).filter(Boolean));
+      });
+      if (loose.length) out.skills.push({ category: 'Skills', items: loose.join(' · ') });
+      return;
+    }
+    const items = [];
+    sec.lines.forEach(l => { if (!BULLET_RE.test(l) && items.length && isContinuation(l, items.at(-1))) items[items.length - 1] += ' ' + l; else items.push(strip(l)); });
+    out.extras.push({ title: sec.title.charAt(0).toUpperCase() + sec.title.slice(1).toLowerCase(), items: items.map(esc) });
+  });
+
+  if (!sections.length) {
+    const body = header.slice(1).filter(l => !contactish(l) && l !== tagline);
+    out.extras.push({ title: 'Imported text', items: body.map(l => esc(strip(l))) });
+  }
+  if (!out.summary) delete out.summary;
+  return out;
+}
+
+function showBanner(text) { $('bannerText').textContent = text; $('banner').hidden = false; }
+
+/* ---------- Tour ---------- */
+const STEPS = [
+  { el: 'docBtn', title: 'Start from a sample, or your own', body: 'Pick the sample closest to your field. Everyone in the samples is made up. You can switch between your resumes here too.' },
+  { el: 'importBtn', title: 'Already have a resume?', body: 'Import a PDF, Word file or pasted text and it lands on the page, ready to edit. It’s read right here in your browser. Nothing is uploaded.' },
+  { el: 'guideBtn', title: 'Free career guide', body: 'Tips on writing strong bullets, tailoring your resume to a job, and what recruiters look for. It opens in a new tab.' },
+  { el: 'scaler', title: 'Click any text to edit it', body: 'Type straight onto the page. Point at a bullet and choose Help me write to reword it. Suggestions beside the page point out lines worth improving.' },
+  { el: 'rail', title: 'Three tools: Write, Design, Review', body: 'Write turns what you did into a strong line. Design controls the look and fit. Review checks your resume and downloads it.' },
+  { el: 'privacyBtn', title: 'Private by default', body: 'Everything you type stays in this browser. Nothing is uploaded, and there’s no account.' },
+  { el: 'downloadBtn', title: 'Download when you’re done', body: 'Get a PDF, a Word file or plain text. Your work saves in this browser as you type.' }
+];
+let step = 0, tourReturn = null, tourSteps = STEPS;
+function placeTour() {
+  const s = tourSteps[step], el = $(s.el);
+  if (s.el === 'scaler') el.scrollIntoView({ block: 'nearest' });
+  const r = el.getBoundingClientRect(), pad = 6;
+  const top = Math.max(8, r.top - pad), left = Math.max(8, r.left - pad);
+  const w = Math.min(r.width + pad * 2, innerWidth - 16 - (left - 8)), h = Math.min(r.height + pad * 2, innerHeight - 16 - (top - 8));
+  Object.assign($('tourHole').style, { top: top + 'px', left: left + 'px', width: w + 'px', height: h + 'px' });
+  $('tourTitle').textContent = s.title; $('tourBody').textContent = s.body;
+  $('tourCount').textContent = `${step + 1} of ${tourSteps.length}`;
+  $('tourBack').hidden = step === 0;
+  $('tourNext').textContent = step === tourSteps.length - 1 ? 'Start editing' : 'Next';
+  const card = $('tourCard'), cw = card.offsetWidth, ch = card.offsetHeight, gap = 16;
+  let cy = top + h + gap, cx = left;
+  if (cy + ch > innerHeight - 8) cy = top - ch - gap;
+  if (cy < 8) { cy = Math.min(innerHeight - ch - 8, Math.max(8, top + 24)); cx = left + w + gap; if (cx + cw > innerWidth - 8) cx = left - cw - gap; }
+  if (cx + cw > innerWidth - 8) cx = Math.max(8, left + w - cw);
+  if (cx < 8) cx = Math.max(8, (innerWidth - cw) / 2);
+  Object.assign(card.style, { top: cy + 'px', left: cx + 'px' });
+  $('tourNext').focus();
+}
+function openTour() { closeMenus(); tourReturn = document.activeElement; step = 0; tourSteps = STEPS.filter(t => $(t.el).getClientRects().length); $('tour').hidden = false; placeTour(); }
+function closeTour() {
+  $('tour').hidden = true; store.set(K_TOUR, '1');
+  (tourReturn && tourReturn.focus ? tourReturn : $('helpBtn')).focus();
+}
+
+function toast(msg, action) {
+  const t = $('toast');
+  t.innerHTML = '';
+  t.append(document.createTextNode(msg));
+  if (action && action.label) {
+    const b = document.createElement('button');
+    b.textContent = action.label;
+    b.onclick = () => { t.classList.remove('show'); if (action.fn) action.fn(); };
+    t.append(b);
+  }
+  t.classList.add('show');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.classList.remove('show'), action ? 6000 : 3200);
+}
+
+/* ---------- Wiring ---------- */
+function buildStatic() {
+  $('verbGroups').innerHTML = Object.entries(VERBS).map(([g, vs]) => `<h3>${esc(g)}</h3><div class="chips">${vs.map(v => `<button class="chip" data-copy="${v}">${v}</button>`).join('')}</div>`).join('');
+  const LAYOUT_BADGES = { classic: ['ok', 'Best for job sites'], centered: ['ok', 'Best for job sites'], banner: ['ok', 'Best for job sites'], columns: ['warn', 'Best for emailing'] };
+  $('layouts').innerHTML = LAYOUTS.map(([k, n, svg]) => { const [cls, tip] = LAYOUT_BADGES[k] || ['ok', '']; return `<button class="layout-btn" data-layout="${k}" aria-pressed="false"><svg viewBox="0 0 54 70" aria-hidden="true"><rect class="pg" x="0.5" y="0.5" width="53" height="69" rx="2"/>${svg}</svg><span class="lname">${n}</span><span class="layout-badge ${cls}">${tip}</span></button>`; }).join('');
+  $('swatches').innerHTML = SWATCHES.map(([c, n]) => `<button class="swatch" data-color="${c}" aria-pressed="false"><i style="background:${c}"></i>${n}</button>`).join('');
+}
+function wire() {
+  document.querySelectorAll('.tool').forEach(b => { if (b.id === 'zoomTool') return; b.onclick = () => (b.getAttribute('aria-pressed') === 'true' ? closePanel() : openTool(b.dataset.tool)); });
+  $('zoomTool').onclick = () => { zoomed = !zoomed; try { store.set(K_ZOOM, zoomed ? '1' : '0'); } catch (e) {} layout(); };
+  document.querySelectorAll('.close').forEach(b => b.onclick = closePanel);
+  $('fitChip').onclick = () => openTool('design', 'pageSeg');
+  $('shrinkTop').onclick = shrinkToFit; $('shrinkBtn').onclick = shrinkToFit; $('resetSpacing').onclick = resetSpacing;
+  $('downloadBtn').onclick = () => toggleMenu($('downloadBtn'), $('dlMenu'));
+  $('reviewDownload').onclick = () => toggleMenu($('reviewDownload'), $('dlMenu'));
+  $('privacyBtn').onclick = () => toggleMenu($('privacyBtn'), $('privacyPop'));
+  $('helpBtn').onclick = openTour;
+  $('importBtn').onclick = () => { closeMenus(); openImport(); };
+  $('plainBtn').onclick = openPlain;
+  $('plainCopy').onclick = () => copy($('plainPre').textContent, 'the plain text');
+  $('plainDownload').onclick = () => requestDownload('txt');
+  document.querySelectorAll('.seg-btn').forEach(b => b.onclick = () => { (current.styling = current.styling || {}).pages = +b.dataset.pages; changed(true); });
+  $('secList').onclick = e => {
+    const mv = e.target.closest('[data-sec-move]'), vb = e.target.closest('[data-sec-vis]');
+    if (mv && !mv.disabled) { const k = mv.dataset.secMove; moveSection(k, +mv.dataset.dir); const again = document.querySelector(`[data-sec-move="${k}"][data-dir="${mv.dataset.dir}"]`); (again && !again.disabled ? again : document.querySelector(`[data-sec-vis="${k}"]`))?.focus(); }
+    if (vb) { const k = vb.dataset.secVis; toggleSection(k); document.querySelector(`[data-sec-vis="${k}"]`)?.focus(); }
+  };
+  $('docBtn').onclick = () => toggleMenu($('docBtn'), $('docMenu'));
+  $('moreBtn').onclick = () => toggleMenu($('moreBtn'), $('moreMenu'));
+  ['docMenu', 'moreMenu', 'dlMenu'].forEach(id => $(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) { if (e.target.closest('a')) closeMenus(); return; }
+    closeMenus();
+    if (b.dataset.open) select(b.dataset.open); else if (b.dataset.act) docAction(b.dataset.act);
+  }));
+  document.addEventListener('click', e => { if (openMenu && !openMenu.contains(e.target) && !openMenu._btn.contains(e.target)) closeMenus(); });
+  document.addEventListener('keydown', e => {
+    if (!$('tour').hidden) {
+      if (e.key === 'Escape') { e.preventDefault(); closeTour(); }
+      else if (e.key === 'ArrowRight') $('tourNext').click();
+      else if (e.key === 'ArrowLeft' && step > 0) $('tourBack').click();
+      else if (e.key === 'Tab') { const f = [...$('tourCard').querySelectorAll('button:not([hidden])')]; const i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
+      return;
+    }
+    if (openMenu) {
+      if (e.key === 'Escape') { e.preventDefault(); closeMenus(true); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const items = [...openMenu.querySelectorAll('button:not(:disabled), a')], i = items.indexOf(document.activeElement);
+        items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+      }
+      return;
+    }
+    if (e.key === 'Escape') {
+      if (document.querySelector('dialog[open]')) return;
+      if (!$('suggSheet').hidden) { e.preventDefault(); closeSugg(); $('suggBtn').focus(); return; }
+      if (!$('app').classList.contains('panel-closed')) { e.preventDefault(); closePanel(); }
+    }
+  });
+  $('tourNext').onclick = () => { if (step < tourSteps.length - 1) { step++; placeTour(); } else closeTour(); };
+  $('tourBack').onclick = () => { if (step > 0) { step--; placeTour(); } };
+  $('tourSkip').onclick = closeTour;
+
+  ['xyzX', 'xyzY', 'xyzZ'].forEach(id => $(id).oninput = updateXyz);
+  $('xyzExample').onchange = e => { const p = XYZ_PRESETS[e.target.value]; if (p) { $('xyzX').value = p.x; $('xyzY').value = p.y; $('xyzZ').value = p.z; updateXyz(); } e.target.value = ''; };
+  $('xyzTarget').onchange = clearReplace;
+  $('verbsToggle').onclick = () => { const g = $('verbGroups'), open = g.hidden; g.hidden = !open; $('verbsToggle').textContent = open ? 'Hide strong verbs' : 'Show strong verbs'; $('verbsToggle').setAttribute('aria-expanded', String(open)); };
+  document.querySelectorAll('#startDlg [data-start]').forEach(b => b.onclick = () => finishStart(b.dataset.start));
+  $('startTour').onclick = () => finishStart('tour');
+  $('startDlg').addEventListener('cancel', () => { try { store.set(K_START, '1'); } catch (e) {} });
+  $('pdfGo').onclick = () => { if ($('pdfTipOff').checked) { try { store.set(K_PDF, '1'); } catch (e) {} } downloadPdf(); };
+  $('preAnyway').onclick = () => { const k = pendingDl; $('preDlg').close(); if (k) proceedDownload(k); };
+  $('preCancel').onclick = () => $('preDlg').close();
+  $('preList').addEventListener('click', e => { const b = e.target.closest('[data-fix]'); if (b) fixPreIssue(b.dataset.fix); });
+  $('feedbackLink').onclick = openFeedback;
+  $('fbCancel').onclick = () => $('feedbackDlg').close();
+  $('fbGo').onclick = () => { window.open(feedbackHref($('feedbackText').value), '_blank', 'noopener'); $('feedbackDlg').close(); };
+  $('xyzAdd').onclick = addXyz;
+  $('xyzCopy').onclick = () => { const t = $('xyzResult'); if (t.classList.contains('empty')) return toast('Fill in at least the first question.'); copy(t.innerText, 'your bullet'); };
+  $('matchBtn').onclick = runMatch;
+  $('panel').addEventListener('click', e => { const c = e.target.closest('[data-copy]'); if (c) copy(c.dataset.copy); });
+  $('swatches').onclick = e => { const b = e.target.closest('.swatch'); if (!b) return; (current.styling = current.styling || {}).themeColor = b.dataset.color; applyTheme(); syncControls(); save(); };
+  $('layouts').onclick = e => { const b = e.target.closest('.layout-btn'); if (!b) return; (current.styling = current.styling || {}).layout = b.dataset.layout; syncControls(); changed(true); };
+  $('fontSelect').onchange = e => { (current.styling = current.styling || {}).fontFamily = e.target.value; applyTheme(); changed(true); };
+  SLIDERS.forEach(([inp, out, key, fmt]) => $(inp).oninput = e => {
+    const v = parseFloat(e.target.value), s = current.styling = current.styling || {};
+    s[key] = v; if (key === 'marginTop') s.marginBottom = +(v * 0.9).toFixed(2);
+    $(out).textContent = fmt(v); changed(true);
+  });
+
+  $('resumeSheet').addEventListener('focusin', () => { if (!store.get(K_HINT)) { store.set(K_HINT, '1'); renderNotes(); } });
+  /* Phone suggestions sheet + tap-the-page closes the bottom sheet. */
+  $('suggBtn').onclick = openSugg;
+  $('suggScrim').onclick = closeSugg;
+  $('suggSheet').querySelector('.sugg-close').onclick = closeSugg;
+  $('suggList').addEventListener('click', e => {
+    const a = e.target.closest('[data-act]');
+    if (a) return doNoteAction(a.dataset.act);
+    const b = e.target.closest('.snote');
+    if (b) goNoteSel(b.dataset.sel);
+  });
+  $('desk').addEventListener('pointerdown', () => {
+    if (isMobile() && !$('app').classList.contains('panel-closed') && $('suggSheet').hidden) closePanel();
+  });
+  $('notesList').addEventListener('click', e => {
+    const a = e.target.closest('[data-act]');
+    if (a) { if (a.dataset.act === 'shrink') return shrinkToFit(); if (a.dataset.act === 'verbs') return pickVerb(); }
+    const n = e.target.closest('.mnote'); if (!n || !n._target) return;
+    const t = n._target.matches('[contenteditable]') ? n._target : n._target.querySelector('[contenteditable]');
+    if (t) { t.focus(); const r = document.createRange(); r.selectNodeContents(t); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+    else n._target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+  $('resumeSheet').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && e.target.matches('[contenteditable]') && !e.target.matches('.cover-signoff')) { e.preventDefault(); e.target.blur(); } });
+  $('resumeSheet').addEventListener('paste', e => {
+    if (!e.target.closest('[contenteditable]')) return;
+    e.preventDefault();
+    const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+    document.execCommand('insertText', false, text);
+  });
+  $('bannerClose').onclick = () => $('banner').hidden = true;
+
+  $('importFile').onchange = e => importFile(e.target.files[0]);
+  const dz = $('dropZone');
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
+  dz.addEventListener('drop', e => importFile(e.dataTransfer.files[0]));
+  $('importTextBtn').onclick = () => { const t = $('importText').value; if (t.trim().length < 40) return importStatus('Paste the full text of your resume first.', true); finishImport(t.split(/\r?\n/), 'pasted text'); $('importText').value = ''; };
+  addEventListener('beforeunload', () => { if (saveTimer) { clearTimeout(saveTimer); persistNow(); } });
+}
+
+init();
+</script>
+</body>
+</html>
