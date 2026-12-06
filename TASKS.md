@@ -16,4 +16,6 @@ State of the work. Stable rules live in `AGENTS.md` / `CLAUDE.md`.
   (checked on desktop, 390/320 px phones and at 0.3 in margins).
 - Returning visitors: new samples get added to their list. Untouched saved samples are swapped for the
   current version, matched against `OLD_SAMPLE_HASHES`. Edited samples and their own resumes are kept.
-- Commits: cae9c80, 9fcb0e5, 40c8bb5, b54c54f. All deployed to resume.tatinc.us.
+- README screenshot retaken in light mode with the current sample (the old one was dark mode).
+  The app follows the device's light/dark setting; there's no toggle.
+- Commits: cae9c80, 9fcb0e5, 40c8bb5, b54c54f, 0f322bb. All deployed to resume.tatinc.us.
