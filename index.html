@@ -2246,7 +2246,9 @@ function maybeShowPdfTip() {
 function feedbackHref(text, base) {
   const b = (base !== undefined ? base : FEEDBACK_URL);
   const t = String(text || '').slice(0, 60);
-  return b + '?template=feature_request.md&labels=idea&title=' + encodeURIComponent('Idea: ' + t) + '&body=' + encodeURIComponent(String(text || ''));
+  // Issue form (feature_request.yml) applies the `idea` label itself; a labels= param would 404 for visitors without triage rights.
+  // Form fields are pre-filled by their id (`idea`).
+  return b + '?template=feature_request.yml&title=' + encodeURIComponent('Idea: ' + t) + '&idea=' + encodeURIComponent(String(text || ''));
 }
 function syncFeedback() {
   const show = !!FEEDBACK_URL;
