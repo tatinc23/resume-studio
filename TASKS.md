@@ -5,7 +5,14 @@ State of the work. Stable rules live in `AGENTS.md` / `CLAUDE.md`.
 ## Open
 - [ ] When a sample changes again, add the current sample fingerprints to `OLD_SAMPLE_HASHES` first (see AGENTS.md).
 
+## Status
+**Finished (Ken 2026-12-06).** Parked: no planned work. Reopen only when Ken asks.
+
 ## Session Log (newest on top)
+
+### 2026-12-06 · "Career guide" button, project finished
+- The top bar button now says "Career guide" (no "Free"), and so do its tooltip, screen-reader label and tour step. The README line was left unchanged.
+- Ken: the project is finished and parked for now.
 
 ### 2026-12-06 · Dark mode toggle
 - Sun/moon button in the top bar (next to "?"). On phones (560 px and narrower) it's "Dark mode / Light mode" in the ••• menu instead.
