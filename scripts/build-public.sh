@@ -28,9 +28,16 @@ EXTRA="${PRIVATE_GUARD_PATTERNS:-}"
 PATTERNS="$SAMPLE"
 [ -n "$PRIVATE" ] && PATTERNS="$PATTERNS|$PRIVATE"
 [ -n "$EXTRA" ] && PATTERNS="$PATTERNS|$EXTRA"
+# The repo's own public address contains the org name, which may also be one
+# of the maintainer's private patterns. That one literal string is exempt;
+# every other match still fails the build.
+REPO_URL='github.com/tatinc23/resume-studio'
 if grep -rliE "$PATTERNS" dist; then
-  grep -rnoiE ".{0,40}($PATTERNS).{0,40}" dist >&2
-  echo "ABORT: private data found in dist/" >&2; exit 1
+  LEAKS="$(grep -rnoiE ".{0,40}($PATTERNS).{0,40}" dist | grep -vF "$REPO_URL" || true)"
+  if [ -n "$LEAKS" ]; then
+    printf '%s\n' "$LEAKS" >&2
+    echo "ABORT: private data found in dist/" >&2; exit 1
+  fi
 fi
 echo "dist/ ready: $(ls dist | tr '\n' ' ')"
 # Deploy:
