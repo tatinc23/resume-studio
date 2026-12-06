@@ -19,7 +19,7 @@
   <meta property="og:image" content="https://resume.tatinc.us/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Resume Studio: a resume that fits on one page. Free, with no sign-up.">
+  <meta property="og:image:alt" content="Resume Studio: a resume that ALWAYS fits on one page. Free, with no sign-up.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="The Master Resume &amp; Career Playbook">
   <meta name="twitter:description" content="A free guide to writing a resume that gets read, from the first 7 seconds to the interview.">
@@ -162,11 +162,8 @@
       .masthead { padding: 18px 18px 36px; }
       .topline { margin-bottom: 32px; }
       .brand .back { display: none; }
-      .actions { width: 100%; flex-wrap: wrap; }
-      .actions .btn { flex: 1 1 0; justify-content: center; }
-      .actions .btn.primary { flex: 1 1 100%; }
-      .lbl-long { display: none; }
-      .lbl-short { display: inline; }
+      .actions { width: 100%; flex-direction: column; flex-wrap: nowrap; }
+      .actions .btn { width: 100%; justify-content: center; }
       .layout { padding-left: 18px; padding-right: 18px; }
       h2 { font-size: 26px; }
       .star { grid-template-columns: 1fr; }
@@ -206,7 +203,7 @@
         </a>
         <div class="actions">
           <a class="btn primary" href="/">Open Resume Studio</a>
-          <button class="btn" type="button" id="copyMd" aria-label="Copy this guide as Markdown, to paste into an AI chat" title="Copies this guide as Markdown, ready to paste into an AI chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg><span id="copyMdLabel">Copy for AI</span></button>
+          <button class="btn" type="button" id="copyMd" aria-label="Copy as a .md for agents: copies this guide as Markdown to paste into an AI chat" title="Copies this guide as Markdown, ready to paste into an AI chat or agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg><span id="copyMdLabel">Copy as a .md for agents</span></button>
           <button class="btn" type="button" onclick="window.print()" aria-label="Print / Save Guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg><span class="lbl-long">Print / Save Guide</span><span class="lbl-short" aria-hidden="true">Print</span></button>
         </div>
       </div>
@@ -395,7 +392,7 @@
   </div>
 
   <script>
-    // "Copy for AI": the guide as clean Markdown (title, source, headings, lists, links), for pasting into an AI chat.
+    // "Copy as a .md for agents": the guide as clean Markdown (title, source, headings, lists, links), for pasting into an AI chat.
     (function () {
       var BASE = 'https://resume.tatinc.us/playbook';
       function abs(href) { try { return new URL(href, BASE).href; } catch (e) { return href; } }
@@ -460,7 +457,7 @@
       }
       window.playbookMarkdown = toMarkdown;
       var btn = document.getElementById('copyMd'), label = document.getElementById('copyMdLabel'), status = document.getElementById('copyStatus'), timer;
-      function done(msg) { label.textContent = msg; status.textContent = msg === 'Copied' ? 'Copied the guide as Markdown.' : msg; clearTimeout(timer); timer = setTimeout(function () { label.textContent = 'Copy for AI'; }, 2200); }
+      function done(msg) { label.textContent = msg; status.textContent = msg === 'Copied' ? 'Copied the guide as Markdown.' : msg; clearTimeout(timer); timer = setTimeout(function () { label.textContent = 'Copy as a .md for agents'; }, 2200); }
       function fallback(text) {
         var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
         document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove();
