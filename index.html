@@ -208,7 +208,7 @@
     .stage { position: relative; margin: 48px auto 96px; }
     .scaler { width: 8.5in; transform-origin: 0 0; position: relative; }
     .page-end { position: absolute; left: -16px; right: -16px; top: 11in; border-top: 2px dashed var(--pencil); pointer-events: none; }
-    .page-end span { position: absolute; right: 0; top: 4px; font: 500 calc(12px * var(--inv, 1)) var(--ui); color: var(--pencil); white-space: nowrap; }
+    .page-end span { position: absolute; right: 0; top: 0; transform: translateY(-50%); padding: 1px 8px; border-radius: 99px; background: var(--pencil); color: #0f2f3a; font: 600 calc(11px * var(--inv, 1)) var(--ui); white-space: nowrap; }
     /* Suggestions beside the page */
     .notes { position: absolute; top: 0; width: 216px; }
     .notes-head { position: absolute; top: -26px; left: 0; color: rgba(255,255,255,.75); font-size: 13px; font-weight: 500; }
@@ -795,7 +795,8 @@
             bullets: [
               "Architected and deployed a multi-tenant retrieval-augmented generation (RAG) platform handling <b>12M daily requests</b> with sub-80ms p99 latency on Cloudflare Workers and PostgreSQL.",
               "Spearheaded migration to serverless edge architecture, cutting infrastructure expenses by <b>38% ($52k/year savings)</b>.",
-              "Designed resilient human-in-the-loop approval workflows with automated fallback routing across Claude, GPT-4, and open-source models."
+              "Designed resilient human-in-the-loop approval workflows with automated fallback routing across Claude, GPT-4, and open-source models.",
+              "Mentor 5 engineers and run the weekly architecture review; introduced evaluation harnesses that caught <b>90% of model regressions</b> before release."
             ]
           },
           {
@@ -805,7 +806,20 @@
             meta: "2021 – 2024 · Remote",
             bullets: [
               "Built interactive real-time workspaces in React, TypeScript, and WebSockets used by 45,000+ monthly enterprise operators.",
-              "Authored core REST and GraphQL API services maintaining 99.98% uptime and 95% automated test coverage."
+              "Authored core REST and GraphQL API services maintaining 99.98% uptime and 95% automated test coverage.",
+              "Cut median page load from 3.1s to 1.2s by moving reporting queries to a read replica and adding edge caching.",
+              "Led the move from a single-tenant monolith to 6 services, with no customer-facing downtime during the cutover."
+            ]
+          },
+          {
+            role: "Software Engineer",
+            company: "Brightline Data",
+            companySubtitle: "",
+            meta: "2019 – 2021 · Oakland, CA",
+            bullets: [
+              "Built the event ingestion pipeline (Go, Kafka) processing 40M records a day for customer analytics dashboards.",
+              "Automated deploys with GitHub Actions and Terraform, taking release time from half a day to 15 minutes.",
+              "Wrote the on-call runbook and alerting rules that cut overnight pages by 60%."
             ]
           }
         ],
@@ -819,20 +833,35 @@
               "Earned 2,800+ GitHub stars; enables autonomous agents to coordinate tool execution via Model Context Protocol (MCP).",
               "Implemented zero-copy serialization in Rust to boost concurrent inter-agent communication throughput by 4x."
             ]
+          },
+          {
+            title: "Latency Lens",
+            subtitle: "— Browser extension that traces slow API calls · TypeScript",
+            linkText: "",
+            linkUrl: "",
+            bullets: [
+              "Used by 6,000+ developers to find and fix slow network requests; featured in two engineering newsletters.",
+              "Maintain it with 20+ outside contributors; every release ships with automated end-to-end tests."
+            ]
           }
+        ],
+        education: [
+          { title: "<b>B.S. Computer Science</b> — Pacific Coast University", meta: "2015 – 2019" }
         ],
         hackathons: [
           { title: "<b>OpenAI Build Sprint</b> — 1st Place Autonomous Agents Track", meta: "San Francisco · 2026" },
-          { title: "<b>Cloudflare Global Hackathon</b> — Best Full-Stack Edge Project", meta: "Online · 2025" }
+          { title: "<b>Cloudflare Global Hackathon</b> — Best Full-Stack Edge Project", meta: "Online · 2025" },
+          { title: "<b>AWS Certified Solutions Architect – Associate</b>", meta: "2023" }
         ],
         skills: [
           { category: "Languages & Frameworks", items: "TypeScript · Python · Go · Rust · React · Next.js · Node.js · GraphQL" },
           { category: "AI & Distributed Systems", items: "MCP · RAG · Vector Databases (Pinecone, ChromaDB) · LangChain · LiveKit · WebSockets" },
-          { category: "Cloud & Infrastructure", items: "Cloudflare (Workers, D1, KV) · AWS · Docker · Kubernetes · PostgreSQL · Redis · CI/CD" }
+          { category: "Cloud & Infrastructure", items: "Cloudflare (Workers, D1, KV) · AWS · Docker · Kubernetes · PostgreSQL · Redis · CI/CD" },
+          { category: "Practices", items: "System Design · Code Review · Observability · Incident Response · Technical Mentoring" }
         ],
         styling: {
           fontSize: 10,
-          lineHeight: 1.24,
+          lineHeight: 1.29,
           themeColor: "#a97f17",
           fontFamily: '"Liberation Sans", Arial, Helvetica, sans-serif',
           tagSize: 10.3,
@@ -870,7 +899,8 @@
             bullets: [
               "Exceeded 2025 revenue quota by <b>138% ($2.4M ARR closed)</b> by prospecting and closing 14 mid-market and enterprise logos across FinTech and HealthTech sectors.",
               "Shortened average enterprise sales cycle from 120 days to 74 days by instituting a consultative discovery framework and technical proof-of-concept (POC) alignment rubric.",
-              "Maintained a 42% win rate on competitive bake-offs against legacy category incumbents."
+              "Maintained a 42% win rate on competitive bake-offs against legacy category incumbents.",
+              "Built and forecast a <b>$6.1M qualified pipeline</b> with 94% forecast accuracy across four consecutive quarters."
             ]
           },
           {
@@ -881,7 +911,19 @@
             bullets: [
               "Achieved President’s Club recognition (top 3% of sales organization) for 3 consecutive years with average quota attainment of 126%.",
               "Expanded average deal size by 35% through value-based multi-product pitching, adding automated security and analytics add-ons to 65% of initial contracts.",
+              "Closed the company's largest mid-market deal to date, a <b>$410k three-year agreement</b> with a regional bank.",
               "Partnered closely with Solutions Engineering and Customer Success to ensure zero first-year churn on closed accounts."
+            ]
+          },
+          {
+            role: "Sales Development Representative",
+            company: "BrightPath Analytics",
+            companySubtitle: "",
+            meta: "2018 – 2020 · Denver, CO",
+            bullets: [
+              "Booked 310 qualified meetings in 18 months, ranking #1 of 14 reps for sourced pipeline ($3.2M).",
+              "Promoted to Account Executive in 20 months, the fastest promotion on the team that year.",
+              "Wrote the cold-call opener script the whole team adopted, lifting connect-to-meeting rate by 40%."
             ]
           }
         ],
@@ -894,20 +936,34 @@
             bullets: [
               "Designed automated persona-specific outreach sequence that increased outbound cold meeting book rate from 3.2% to 8.7% across a 12-person sales team."
             ]
+          },
+          {
+            title: "New-Hire Ramp Program",
+            subtitle: "— 60-day onboarding plan for new account executives",
+            linkText: "",
+            linkUrl: "",
+            bullets: [
+              "Cut average time to first closed deal for new hires from 5 months to 3 by pairing call reviews with a shared objection-handling library."
+            ]
           }
+        ],
+        education: [
+          { title: "<b>B.B.A. Marketing</b> — Front Range State University", meta: "2014 – 2018" }
         ],
         hackathons: [
           { title: "<b>President's Club Winner</b> — Vanguard Cloud Solutions", meta: "2024, 2025" },
-          { title: "<b>Top Outbound Pipeline Generator</b> — SyncWave", meta: "2022" }
+          { title: "<b>Top Outbound Pipeline Generator</b> — SyncWave", meta: "2022" },
+          { title: "<b>MEDDPICC Certified</b> · <b>Salesforce Certified Administrator</b>", meta: "2021" }
         ],
         skills: [
           { category: "Sales Methodology", items: "MEDDPICC · Command of the Message · Challenger Sale · Consultative Selling · Value-Based Negotiation" },
           { category: "Sales Stack", items: "Salesforce CRM · HubSpot · Outreach.io · Apollo · Gong.io · ZoomInfo · LinkedIn Sales Navigator" },
-          { category: "Domain Expertise", items: "Enterprise SaaS · Cloud Infrastructure · Contract Negotiation · Multi-Year Agreements · Pipeline Forecasting" }
+          { category: "Domain Expertise", items: "Enterprise SaaS · Cloud Infrastructure · Contract Negotiation · Multi-Year Agreements · Pipeline Forecasting" },
+          { category: "Industries Sold To", items: "Financial Services · Healthcare · Logistics · Retail · Higher Education" }
         ],
         styling: {
           fontSize: 10,
-          lineHeight: 1.26,
+          lineHeight: 1.33,
           themeColor: "#2563eb",
           fontFamily: '"Liberation Sans", Arial, Helvetica, sans-serif',
           tagSize: 10.3,
@@ -945,7 +1001,8 @@
             bullets: [
               "Owned the zero-to-one product roadmap for an AI-assisted search and discovery interface, scaling from beta to <b>280k monthly active users (MAU)</b> in 9 months.",
               "Conducted 80+ customer discovery interviews to synthesize core friction points, leading to a redesigned onboarding flow that improved 14-day retention by <b>34%</b>.",
-              "Partnered directly with design and engineering leads in bi-weekly sprints to launch 18 major product releases with zero critical rollbacks."
+              "Partnered directly with design and engineering leads in bi-weekly sprints to launch 18 major product releases with zero critical rollbacks.",
+              "Lead a team of 3 product managers; set quarterly goals with engineering and design and report progress to the executive team."
             ]
           },
           {
@@ -955,7 +1012,20 @@
             meta: "2020 – 2023 · Boston, MA",
             bullets: [
               "Launched self-serve checkout and automated invoicing module driving <b>$1.8M in annualized GMV</b> within the first 6 months of release.",
-              "Established quantitative product analytics framework in Mixpanel and Amplitude, empowering leadership with real-time cohort tracking and feature adoption telemetry."
+              "Established quantitative product analytics framework in Mixpanel and Amplitude, empowering leadership with real-time cohort tracking and feature adoption telemetry.",
+              "Reduced failed payments by 22% by shipping smart retries and card-update reminders with the payments team.",
+              "Wrote the product requirements for a partner API now used by 40 accounting firms."
+            ]
+          },
+          {
+            role: "Associate Product Manager",
+            company: "Cardinal Health Apps",
+            companySubtitle: "",
+            meta: "2018 – 2020 · Boston, MA",
+            bullets: [
+              "Ran the appointment-booking flow redesign that lifted completed bookings by 19% across iOS and Android.",
+              "Wrote weekly release notes and help-center updates that cut related support tickets by 30%.",
+              "Ran usability tests with 50+ patients to shape the first version of in-app visit reminders."
             ]
           }
         ],
@@ -968,19 +1038,34 @@
             bullets: [
               "Defined PRD and user stories for internal support assistant that automated 40% of tier-1 support ticket resolution, saving an estimated 250 engineer-hours per quarter."
             ]
+          },
+          {
+            title: "Pricing & Packaging Refresh",
+            subtitle: "— Usage-based plans for the self-serve tier",
+            linkText: "",
+            linkUrl: "",
+            bullets: [
+              "Led pricing research with 1,200 survey responses and 3 live price tests, raising average revenue per account by 17%.",
+              "Rolled out the new plans to 9,000 existing customers with under 1% added churn."
+            ]
           }
         ],
+        education: [
+          { title: "<b>B.A. Economics</b>, minor in Computer Science — Hudson Valley University", meta: "2014 – 2018" }
+        ],
         hackathons: [
-          { title: "<b>Product Excellence Award</b> — Loomis Interactive", meta: "2025" }
+          { title: "<b>Product Excellence Award</b> — Loomis Interactive", meta: "2025" },
+          { title: "<b>Certified Scrum Product Owner (CSPO)</b> — Scrum Alliance", meta: "2021" }
         ],
         skills: [
           { category: "Product Strategy", items: "Zero-to-One Product Discovery · PRD Writing · Agile/Scrum · OKRs · User Journey Mapping · Pricing Strategy" },
           { category: "Analytics & Research", items: "Amplitude · Mixpanel · Google Analytics · FullStory · SQL · A/B Experimentation · User Testing" },
-          { category: "Design & Tools", items: "Figma · Jira · Linear · Notion · Roadmapping · Customer Interviewing" }
+          { category: "Design & Tools", items: "Figma · Jira · Linear · Notion · Roadmapping · Customer Interviewing" },
+          { category: "Leadership", items: "Stakeholder Management · Hiring & Mentoring PMs · Executive Communication · Cross-Team Planning" }
         ],
         styling: {
           fontSize: 10,
-          lineHeight: 1.25,
+          lineHeight: 1.33,
           themeColor: "#059669",
           fontFamily: '"Liberation Sans", Arial, Helvetica, sans-serif',
           tagSize: 10.3,
@@ -1018,7 +1103,8 @@
             bullets: [
               "Managed <b>$1.4M annual performance marketing budget</b> across Meta, Google Search, LinkedIn Ads, and YouTube, delivering a <b>3.8x blended return on ad spend (ROAS)</b>.",
               "Architected 6 automated lifecycle email nurture sequences in Klaviyo, increasing lead-to-opportunity conversion by <b>28%</b> within 60 days.",
-              "Spearheaded SEO keyword cluster overhaul that drove 12 high-intent product terms to Google Page 1, boosting organic signups by 140%."
+              "Spearheaded SEO keyword cluster overhaul that drove 12 high-intent product terms to Google Page 1, boosting organic signups by 140%.",
+              "Hired and lead a team of 4 (paid media, SEO, lifecycle, design), with weekly growth reviews tied to pipeline targets."
             ]
           },
           {
@@ -1028,7 +1114,20 @@
             meta: "2021 – 2023 · Remote",
             bullets: [
               "Conducted 120+ weekly A/B landing page and creative copy experiments in Webflow and Optimizely, increasing average page conversion from 2.8% to 5.4%.",
-              "Implemented multi-touch attribution model in HubSpot to clarify channel-by-channel ROI and eliminate $120k in underperforming ad spend."
+              "Implemented multi-touch attribution model in HubSpot to clarify channel-by-channel ROI and eliminate $120k in underperforming ad spend.",
+              "Launched a LinkedIn Ads program for mid-market buyers that sourced $1.1M in pipeline in its first two quarters.",
+              "Rebuilt the paid social creative process with a weekly test calendar, lowering cost per lead by 31%."
+            ]
+          },
+          {
+            role: "Digital Marketing Specialist",
+            company: "Lakeshore Outfitters",
+            companySubtitle: "",
+            meta: "2019 – 2021 · Chicago, IL",
+            bullets: [
+              "Grew the email list from 18k to 64k subscribers with seasonal lead magnets; email became 24% of online revenue.",
+              "Managed Google Shopping campaigns with a $25k monthly budget at a 5.2x return on ad spend.",
+              "Planned and shot product content for social channels, growing Instagram followers from 9k to 41k."
             ]
           }
         ],
@@ -1041,19 +1140,35 @@
             bullets: [
               "Onboarded 75 niche industry influencers generating $420k in tracked first-year affiliate revenue at 15% lower CAC than paid social."
             ]
+          },
+          {
+            title: "Free ROI Calculator",
+            subtitle: "— Interactive lead magnet for the pricing page",
+            linkText: "",
+            linkUrl: "",
+            bullets: [
+              "Built with design and engineering in 3 weeks; converts 11% of visitors and sources 300+ sales-qualified leads a quarter.",
+              "Promoted through a webinar series and partner newsletters that added 5,000 new contacts to the database."
+            ]
           }
         ],
+        education: [
+          { title: "<b>B.S. Marketing</b> — Great Lakes State University", meta: "2015 – 2019" },
+          { title: "<b>Growth Marketing Certificate</b> — online program, 12 weeks", meta: "2022" }
+        ],
         hackathons: [
-          { title: "<b>Best Growth Campaign</b> — Digital Marketing Summit", meta: "2024" }
+          { title: "<b>Best Growth Campaign</b> — Digital Marketing Summit", meta: "2024" },
+          { title: "<b>Google Ads Search Certification</b> · <b>HubSpot Inbound Marketing Certification</b>", meta: "2023" }
         ],
         skills: [
           { category: "Acquisition Channels", items: "Paid Search (Google Ads) · Paid Social (Meta, LinkedIn) · Technical SEO · Influencer / Affiliate · Content" },
           { category: "Marketing Tech Stack", items: "HubSpot · Klaviyo · Google Analytics 4 (GA4) · Webflow · Semrush · Optimizely · Zapier" },
-          { category: "Core Competencies", items: "Funnel Optimization · A/B Testing · CAC / LTV Modeling · Creative Direction · Copywriting" }
+          { category: "Core Competencies", items: "Funnel Optimization · A/B Testing · CAC / LTV Modeling · Creative Direction · Copywriting" },
+          { category: "Analytics", items: "SQL · Looker Studio · Cohort Analysis · Marketing Mix Modeling · Budget Forecasting" }
         ],
         styling: {
           fontSize: 10,
-          lineHeight: 1.25,
+          lineHeight: 1.3,
           themeColor: "#e11d48",
           fontFamily: '"Liberation Sans", Arial, Helvetica, sans-serif',
           tagSize: 10.3,
@@ -1091,7 +1206,8 @@
             bullets: [
               "Oversee a 10-person support and onboarding team handling 4,500 monthly inquiries; increased team customer satisfaction (CSAT) score from <b>84% to 97.2%</b>.",
               "Reduced customer time-to-value (TTV) from 21 days to 6 days by establishing structured milestone playbooks and self-serve interactive walkthroughs.",
-              "Partnered with engineering to eliminate top 5 recurring software support tickets through automated workflow triggers, saving 40+ hours per week of manual tier-1 triage."
+              "Partnered with engineering to eliminate top 5 recurring software support tickets through automated workflow triggers, saving 40+ hours per week of manual tier-1 triage.",
+              "Launched a health-score model and quarterly business reviews for the top 200 accounts, growing net revenue retention to <b>112%</b>."
             ]
           },
           {
@@ -1101,7 +1217,20 @@
             meta: "2020 – 2023 · Seattle, WA",
             bullets: [
               "Streamlined cross-departmental billing and service delivery reconciliation, reducing invoice discrepancy delays by <b>44%</b> across 3 regional branches.",
-              "Authored comprehensive 85-page internal standard operating procedure (SOP) manual adopted by 150+ operational staff members."
+              "Authored comprehensive 85-page internal standard operating procedure (SOP) manual adopted by 150+ operational staff members.",
+              "Ran the vendor review for a new scheduling system, saving $90k a year and training 120 staff before go-live.",
+              "Built a monthly operations report on billing accuracy and turnaround time for the regional directors."
+            ]
+          },
+          {
+            role: "Customer Support Specialist",
+            company: "Evergreen Home Services",
+            companySubtitle: "",
+            meta: "2018 – 2020 · Tacoma, WA",
+            bullets: [
+              "Resolved 60+ customer cases a day with a 95% satisfaction score; promoted to team lead in 14 months.",
+              "Rewrote 40 help-center articles, cutting repeat calls about billing by 25%.",
+              "Trained 12 new hires on the phone system, ticket tagging, and escalation rules."
             ]
           }
         ],
@@ -1114,19 +1243,33 @@
             bullets: [
               "Built Zendesk and Zapier integration that automated initial client setup and credential generation, dropping account setup latency from 48 hours to 10 minutes."
             ]
+          },
+          {
+            title: "Support Analytics Dashboard",
+            subtitle: "— Weekly ticket and churn-risk reporting in Tableau",
+            linkText: "",
+            linkUrl: "",
+            bullets: [
+              "Gave leadership one view of ticket volume, SLA breaches, and at-risk accounts; flagged 30 renewals for early outreach in its first quarter."
+            ]
           }
         ],
+        education: [
+          { title: "<b>B.A. Business Administration</b> — Puget Sound State University", meta: "2014 – 2018" }
+        ],
         hackathons: [
-          { title: "<b>Operational Excellence Leader</b> — Northwest Logistics", meta: "2025" }
+          { title: "<b>Operational Excellence Leader</b> — Northwest Logistics", meta: "2025" },
+          { title: "<b>Certified Customer Success Manager (CCSM)</b>", meta: "2022" }
         ],
         skills: [
           { category: "Operations & CS", items: "Customer Onboarding · Churn Prevention · CSAT / NPS Optimization · SOP Documentation · Escalations" },
           { category: "Tools & Systems", items: "Zendesk · Salesforce Service Cloud · Intercom · Asana · Zapier · Notion · Jira · Tableau" },
-          { category: "Management", items: "Team Leadership · Cross-Functional Alignment · SLA Management · Capacity Planning · Training" }
+          { category: "Management", items: "Team Leadership · Cross-Functional Alignment · SLA Management · Capacity Planning · Training" },
+          { category: "Analytics", items: "Tableau · Excel (Pivot Tables, Lookups) · SQL Basics · Churn Forecasting · Survey Design" }
         ],
         styling: {
           fontSize: 10,
-          lineHeight: 1.25,
+          lineHeight: 1.3,
           themeColor: "#7c3aed",
           fontFamily: '"Liberation Sans", Arial, Helvetica, sans-serif',
           tagSize: 10.3,
@@ -1137,6 +1280,134 @@
           marginTop: 0.32,
           marginBottom: 0.28,
           marginSide: 0.5
+        }
+      },
+      {
+        id: "nursing-director-two-page",
+        name: "Healthcare: Director of Nursing (two pages)",
+        type: "resume",
+        header: {
+          name: "RILEY OKAFOR",
+          tagline: "DIRECTOR OF NURSING · CLINICAL OPERATIONS · PATIENT SAFETY",
+          location: "Columbus, OH",
+          email: "riley.okafor@example.com",
+          website: "",
+          linkedin: "linkedin.com/in/rileyokafor",
+          linkedinUrl: "https://linkedin.com",
+          github: ""
+        },
+        summary: "<b>Registered nurse and nursing leader with 16 years of experience</b> across acute care, emergency, and surgical services. Lead 420 nursing staff across 9 units, cut hospital-acquired infections by 41%, and earned two consecutive Magnet redesignations. A long career in a licensed field is one of the few cases where two pages makes sense.",
+        experience: [
+          {
+            role: "Director of Nursing",
+            company: "Riverbend Medical Center",
+            companySubtitle: "",
+            meta: "2021 – Present · Columbus, OH",
+            bullets: [
+              "Lead <b>420 nursing staff across 9 inpatient units</b> and a $38M annual labor budget at a 310-bed regional hospital.",
+              "Cut central-line bloodstream infections by <b>41%</b> and catheter-associated infections by 33% through bundle audits and unit safety huddles.",
+              "Reduced first-year nurse turnover from 28% to <b>14%</b> by launching a 12-month residency program and a self-scheduling system.",
+              "Led the hospital through two Joint Commission surveys with zero findings in nursing practice.",
+              "Partnered with finance to cut agency staffing spend by $4.2M a year while keeping nurse-to-patient ratios on target."
+            ]
+          },
+          {
+            role: "Nurse Manager, Emergency Department",
+            company: "Riverbend Medical Center",
+            companySubtitle: "",
+            meta: "2017 – 2021 · Columbus, OH",
+            bullets: [
+              "Managed 110 nurses and techs in a 52-bed emergency department seeing 85,000 visits a year.",
+              "Cut door-to-provider time from 38 to <b>17 minutes</b> with a split-flow triage model and a provider-in-triage pilot.",
+              "Dropped patients who left without being seen from 6.1% to 1.8%.",
+              "Built a surge plan used during three seasonal respiratory waves without diverting ambulances."
+            ]
+          },
+          {
+            role: "Clinical Nurse Educator",
+            company: "Scioto Valley Health",
+            companySubtitle: "",
+            meta: "2014 – 2017 · Dublin, OH",
+            bullets: [
+              "Designed and taught orientation for 200+ new nurses a year across medical, surgical, and step-down units.",
+              "Built a simulation lab curriculum for rapid-response events that improved code-team response times by 30%.",
+              "Rolled out new electronic health record charting to 650 nurses with 98% go-live competency."
+            ]
+          },
+          {
+            role: "Charge Nurse, Surgical Intensive Care",
+            company: "Scioto Valley Health",
+            companySubtitle: "",
+            meta: "2011 – 2014 · Dublin, OH",
+            bullets: [
+              "Ran shifts for a 24-bed surgical ICU, assigning staff and coordinating care for post-operative cardiac and trauma patients.",
+              "Led the unit's pressure-injury prevention team; cut stage 2+ pressure injuries by 52% in 18 months.",
+              "Precepted 30 new graduate and transfer nurses."
+            ]
+          },
+          {
+            role: "Staff Nurse, Medical-Surgical",
+            company: "Lancaster Community Hospital",
+            companySubtitle: "",
+            meta: "2008 – 2011 · Lancaster, OH",
+            bullets: [
+              "Cared for 5–6 patients per shift on a 36-bed medical-surgical unit.",
+              "Joined the unit practice council and helped redesign bedside shift report, raising patient satisfaction with nurse communication by 12 points."
+            ]
+          }
+        ],
+        selectedProjects: [
+          {
+            title: "Nurse Residency Program",
+            subtitle: "— 12-month transition-to-practice program for new graduates",
+            linkText: "",
+            linkUrl: "",
+            bullets: [
+              "Built the curriculum, mentor pairing, and monthly reflection sessions; 140 residents completed it, with 89% still employed after two years."
+            ]
+          },
+          {
+            title: "Fall Prevention Initiative",
+            subtitle: "— Hospital-wide program across 9 inpatient units",
+            linkText: "",
+            linkUrl: "",
+            bullets: [
+              "Introduced hourly rounding, bed alarms, and post-fall huddles, reducing falls with injury by 46% in one year."
+            ]
+          }
+        ],
+        education: [
+          { title: "<b>Doctor of Nursing Practice (DNP)</b>, Executive Leadership — Buckeye State University", meta: "2020" },
+          { title: "<b>Master of Science in Nursing (MSN)</b>, Nursing Education — Buckeye State University", meta: "2014" },
+          { title: "<b>Bachelor of Science in Nursing (BSN)</b> — Ohio Valley College", meta: "2008" }
+        ],
+        hackathons: [
+          { title: "<b>Registered Nurse (RN)</b> — Ohio Board of Nursing, active license", meta: "2008 – Present" },
+          { title: "<b>Nurse Executive, Advanced (NEA-BC)</b> — board certified", meta: "2022" },
+          { title: "<b>Certified Emergency Nurse (CEN)</b>", meta: "2016" },
+          { title: "<b>Basic Life Support (BLS)</b>, <b>Advanced Cardiac Life Support (ACLS)</b>, <b>Pediatric Advanced Life Support (PALS)</b>", meta: "Current" },
+          { title: "<b>Nurse Leader of the Year</b> — State Organization of Nurse Leaders", meta: "2024" }
+        ],
+        skills: [
+          { category: "Leadership", items: "Staffing & Scheduling · Labor Budgets · Recruitment & Retention · Shared Governance · Coaching · Union Partnership" },
+          { category: "Quality & Safety", items: "Infection Prevention · Joint Commission Readiness · Magnet Designation · Root Cause Analysis · Lean / Six Sigma" },
+          { category: "Clinical", items: "Emergency & Critical Care · Surgical Services · Rapid Response · Patient Flow · Care Transitions" },
+          { category: "Systems", items: "Epic EHR · Kronos / UKG · Tableau · Microsoft Excel · Policy & Procedure Writing" }
+        ],
+        styling: {
+          pages: 2,
+          fontSize: 10.5,
+          lineHeight: 1.3,
+          themeColor: "#0e7490",
+          fontFamily: '"Liberation Sans", Arial, Helvetica, sans-serif',
+          tagSize: 10.5,
+          h2MarginTop: 8,
+          h2MarginBottom: 3,
+          rowMarginTop: 6,
+          liMargin: 2,
+          marginTop: 0.4,
+          marginBottom: 0.4,
+          marginSide: 0.6
         }
       },
       {
@@ -1341,6 +1612,8 @@ function init() {
   const saved = store.get(K_PRESETS);
   try { presets = saved ? JSON.parse(saved) : clone(BUILTIN_PRESETS); } catch (e) { presets = clone(BUILTIN_PRESETS); }
   if (!Array.isArray(presets) || !presets.length) presets = clone(BUILTIN_PRESETS);
+  // Samples added in a later release reach returning visitors too (their own resumes and sample edits are kept).
+  BUILTIN_PRESETS.forEach(b => { if (!presets.some(p => p.id === b.id)) presets.push(clone(b)); });
   buildStatic();
   select(store.get(K_ACTIVE) || presets[0].id, true);
   wire();
@@ -1704,7 +1977,8 @@ function printToScreen(y, P, S) {
   }
   if (best < 0) return Math.round(lastS + (y - lastP));
   const [pt] = P[best], [st] = S[best];
-  return Math.round(y >= pt ? st + (y - pt) : st - (pt - y));
+  // Blocks never split across pages (print CSS sets break-inside: avoid), so one that straddles y starts the next page.
+  return Math.round(y > pt ? st : st - (pt - y));
 }
 function measure() {
   const sheet = $('resumeSheet');
@@ -1727,6 +2001,11 @@ function measure() {
   p1.style.top = printToScreen((11 - pi.bottom) * ppi, printPos, screenPos) + 'px';
   p1.firstElementChild.textContent = n === 2 ? 'Page 2 starts about here' : 'End of page 1';
   p2.hidden = n !== 2; p2.style.top = printToScreen((pi.limitIn - pi.bottom) * ppi, printPos, screenPos) + 'px';
+  // The on-screen buttons push the mapped line below a fixed-height sheet when the content is short.
+  // Grow the sheet on screen so the last line plus its bottom margin always sits on the paper (print is unaffected).
+  const lastLine = parseFloat((n === 2 ? p2 : p1).style.top) || 0;
+  const minPx = Math.max(Math.round(pi.limitIn * ppi), Math.ceil(lastLine + pi.bottom * ppi));
+  if (sheet.style.minHeight !== minPx + 'px') sheet.style.minHeight = minPx + 'px';
   document.querySelectorAll('.seg-btn').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.pages === n)));
   const chip = $('fitChip');
   chip.className = 'fit ' + (over ? 'over' : 'ok');
