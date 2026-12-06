@@ -58,6 +58,7 @@
     a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--pencil); outline-offset: 2px; border-radius: 4px; }
     .skip { position: absolute; left: -999px; top: 8px; background: var(--field); color: var(--ink); padding: 8px 12px; border-radius: var(--r-sm); z-index: 10; }
     .skip:focus { left: 8px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
     /* Header: the green desk the app sits on */
     .masthead { background: var(--mat); color: #fff; padding: 22px 24px 46px; padding-top: max(22px, env(safe-area-inset-top)); }
@@ -161,9 +162,9 @@
       .masthead { padding: 18px 18px 36px; }
       .topline { margin-bottom: 32px; }
       .brand .back { display: none; }
-      .actions { width: 100%; flex-wrap: nowrap; }
-      .actions .btn { flex: 1; justify-content: center; }
-      .actions .btn.primary { flex: 2; }
+      .actions { width: 100%; flex-wrap: wrap; }
+      .actions .btn { flex: 1 1 0; justify-content: center; }
+      .actions .btn.primary { flex: 1 1 100%; }
       .lbl-long { display: none; }
       .lbl-short { display: inline; }
       .layout { padding-left: 18px; padding-right: 18px; }
@@ -195,6 +196,7 @@
 </head>
 <body>
   <a class="skip" href="#content">Skip to the guide</a>
+  <div class="sr-only" id="copyStatus" role="status" aria-live="polite"></div>
   <header class="masthead">
     <div class="masthead-in">
       <div class="topline">
@@ -204,6 +206,7 @@
         </a>
         <div class="actions">
           <a class="btn primary" href="/">Open Resume Studio</a>
+          <button class="btn" type="button" id="copyMd" aria-label="Copy this guide as Markdown, to paste into an AI chat" title="Copies this guide as Markdown, ready to paste into an AI chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg><span id="copyMdLabel">Copy for AI</span></button>
           <button class="btn" type="button" onclick="window.print()" aria-label="Print / Save Guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg><span class="lbl-long">Print / Save Guide</span><span class="lbl-short" aria-hidden="true">Print</span></button>
         </div>
       </div>
@@ -392,6 +395,86 @@
   </div>
 
   <script>
+    // "Copy for AI": the guide as clean Markdown (title, source, headings, lists, links), for pasting into an AI chat.
+    (function () {
+      var BASE = 'https://resume.tatinc.us/playbook';
+      function abs(href) { try { return new URL(href, BASE).href; } catch (e) { return href; } }
+      function inline(node) {
+        var out = '';
+        node.childNodes.forEach(function (c) {
+          if (c.nodeType === 3) { out += c.textContent.replace(/\s+/g, ' '); return; }
+          if (c.nodeType !== 1) return;
+          var t = c.tagName.toLowerCase();
+          if (c.classList.contains('cite')) { var a = c.querySelector('a'); out += a ? '[' + a.textContent.trim() + ']' : ''; return; }
+          if (c.classList.contains('lbl-short') || c.getAttribute('aria-hidden') === 'true') return;
+          var inner = inline(c);
+          if (t === 'b' || t === 'strong') out += inner.trim() ? '**' + inner.trim() + '**' + (/\s$/.test(inner) ? ' ' : '') : '';
+          else if (t === 'i' || t === 'em') out += '*' + inner.trim() + '*';
+          else if (t === 'a') { var h = c.getAttribute('href') || ''; out += h.charAt(0) === '#' ? inner : '[' + inner.trim() + '](' + abs(h) + ')'; }
+          else if (t === 'br') out += '\n';
+          else out += inner;
+        });
+        return out;
+      }
+      function clean(s) { return s.replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').trim(); }
+      function block(el, md) {
+        var t = el.tagName.toLowerCase(), cls = el.classList;
+        if (t === 'h2') md.push('## ' + clean(inline(el)));
+        else if (t === 'h3') md.push('### ' + clean(inline(el)));
+        else if (cls.contains('formula')) md.push('> **' + clean(el.textContent) + '**');
+        else if (cls.contains('tryit')) md.push('> **Try it:** ' + clean(inline(el.querySelector('span') || el)));
+        else if (cls.contains('note')) md.push('> ' + clean(inline(el)));
+        else if (cls.contains('proofs')) {
+          el.querySelectorAll('.proof').forEach(function (pr) {
+            md.push('#### ' + clean(pr.querySelector('h3').textContent) + '\n- Weak: ~~' + clean(inline(pr.querySelector('.weak'))) + '~~\n- Edit note: *' + clean(pr.querySelector('.mark').textContent) + '*\n- Strong: ' + clean(inline(pr.querySelector('.strong'))));
+          });
+        }
+        else if (t === 'table') {
+          var rows = Array.prototype.map.call(el.querySelectorAll('tr'), function (tr) { return Array.prototype.map.call(tr.children, function (c) { return clean(inline(c)).replace(/\|/g, '\\|'); }); });
+          if (rows.length) { var lines = ['| ' + rows[0].join(' | ') + ' |', '|' + rows[0].map(function () { return ' --- '; }).join('|') + '|']; rows.slice(1).forEach(function (r) { lines.push('| ' + r.join(' | ') + ' |'); }); md.push(lines.join('\n')); }
+        }
+        else if (t === 'dl') {
+          var items = [], dts = el.querySelectorAll('dt');
+          dts.forEach(function (dt) { var dd = dt.nextElementSibling; items.push('- **' + clean(dt.textContent) + ':** ' + (dd ? clean(inline(dd)) : '')); });
+          md.push(items.join('\n'));
+        }
+        else if (t === 'ul' || t === 'ol') {
+          var n = 0, lis = Array.prototype.filter.call(el.children, function (c) { return c.tagName === 'LI'; });
+          md.push(lis.map(function (li) {
+            n++;
+            var text;
+            if (cls.contains('flags')) { var b = li.querySelector('b'); var rest = li.cloneNode(true); rest.querySelector('b').remove(); text = '**' + clean(b.textContent) + ':** ' + clean(inline(rest)); }
+            else text = clean(inline(li));
+            if (cls.contains('check')) return '- [ ] ' + text;
+            return (t === 'ol' ? n + '. ' : '- ') + text;
+          }).join('\n'));
+        }
+        else if (t === 'p') { var txt = clean(inline(el)); if (txt) md.push(txt); }
+        else if (t === 'footer') md.push('---\n' + clean(inline(el)));
+        else Array.prototype.forEach.call(el.children, function (c) { block(c, md); });
+      }
+      function toMarkdown() {
+        var md = ['# ' + clean(document.querySelector('h1').textContent), 'Source: ' + BASE, clean(document.querySelector('.lede').textContent) + ' (' + clean(document.querySelector('.tag').textContent) + ' by Resume Studio, ' + abs('/') + ')'];
+        Array.prototype.forEach.call(document.getElementById('content').children, function (el) { block(el, md); });
+        return md.join('\n\n').replace(/\n{3,}/g, '\n\n') + '\n';
+      }
+      window.playbookMarkdown = toMarkdown;
+      var btn = document.getElementById('copyMd'), label = document.getElementById('copyMdLabel'), status = document.getElementById('copyStatus'), timer;
+      function done(msg) { label.textContent = msg; status.textContent = msg === 'Copied' ? 'Copied the guide as Markdown.' : msg; clearTimeout(timer); timer = setTimeout(function () { label.textContent = 'Copy for AI'; }, 2200); }
+      function fallback(text) {
+        var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove();
+        if (ok) return done('Copied');
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown' })); a.download = 'master-resume-playbook.md'; document.body.appendChild(a); a.click(); a.remove();
+        done('Downloaded .md');
+      }
+      btn.addEventListener('click', function () {
+        var text = toMarkdown();
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { done('Copied'); }, function () { fallback(text); });
+        else fallback(text);
+      });
+    })();
+
     // Contents: collapse on phones, highlight the section in view.
     (function () {
       var toc = document.getElementById('toc');
