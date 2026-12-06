@@ -23,6 +23,16 @@ prototype, MVP, or demo.
 
 ## Conventions
 
+- Samples (`BUILTIN_PRESETS` in `index.html`): each one-page sample fills its
+  page (about 93–98%), and the two-page sample fills both pages. No sample may
+  look three-quarters full.
+- Changing a sample: first add the fingerprints of the current, shipped samples
+  to `OLD_SAMPLE_HASHES`. That list is how a visitor's untouched saved samples
+  get swapped for the new version. Give any custom section (`extras`) a fixed
+  `id`, or its fingerprint changes on every load.
+- The page-end label (`.page-end span`) must never cover resume text. It is a
+  vertical tab in the paper's left margin.
+
 - Spell it "resume", never "résumé". The word "free" is allowed on this site.
 - Keep both pages single, self-contained HTML files: no npm packages, no
   frameworks, no build step. CDN libraries load only when needed (pdf.js,

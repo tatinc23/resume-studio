@@ -1,0 +1,19 @@
+# TASKS — Resume Studio
+
+State of the work. Stable rules live in `AGENTS.md` / `CLAUDE.md`.
+
+## Open
+- [ ] When a sample changes again, add the current sample fingerprints to `OLD_SAMPLE_HASHES` first (see AGENTS.md).
+
+## Session Log (newest on top)
+
+### 2026-12-06 · Full-page samples, two-page sample, page-end line
+- The five resume samples now fill their page (93–98%). Each prints on 1 page.
+- New sample: "Healthcare: Director of Nursing (two pages)". It fills 96% of two pages and prints on 2.
+- The End of page line could fall below the paper. The sheet now grows on screen so the line stays on it.
+  A row that won't fit on page 1 is shown starting page 2, matching print.
+- The page-end label is a vertical tab in the left margin, so it never covers text
+  (checked on desktop, 390/320 px phones and at 0.3 in margins).
+- Returning visitors: new samples get added to their list. Untouched saved samples are swapped for the
+  current version, matched against `OLD_SAMPLE_HASHES`. Edited samples and their own resumes are kept.
+- Commits: cae9c80, 9fcb0e5, 40c8bb5, b54c54f. All deployed to resume.tatinc.us.
