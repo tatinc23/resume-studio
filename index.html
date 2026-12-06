@@ -443,7 +443,7 @@
     @media print {
       @page { size: letter; margin: 0; }
       html, body { height: auto; background: #fff !important; }
-      .top, .rail, .panel, .banner, .notes, .page-end, .add-row, .item-actions, #toast, #tour, dialog, .menu { display: none !important; }
+      .top, .rail, .panel, .banner, .notes, .page-end, .add-row, .item-actions, #toast, #tour, dialog, .menu, #suggBtn, #suggSheet, #zoomTool { display: none !important; }
       .app { display: block; height: auto; }
       .desk { overflow: visible; background: none !important; }
       .stage { margin: 0 !important; width: auto !important; height: auto !important; }
@@ -707,6 +707,7 @@
       <li>Set Destination (or Printer) to Save as PDF.</li>
       <li>Under More settings, turn off Headers and footers.</li>
     </ol>
+    <p class="note" id="pdfPhoneNote" hidden>Phones add their own print margins, so a resume that only just fits can push its last line to page 2. If that happens, use Shrink to fit, or download the Word file instead.</p>
     <label class="cb"><input type="checkbox" id="pdfTipOff"> Don't show this again</label>
     <div class="dlg-foot">
       <button class="btn" value="cancel">Cancel</button>
@@ -1687,22 +1688,45 @@ function pageInfo() {
   return { pages, top, bottom, limitIn: pages === 2 ? 22 - top - bottom : 11, breakIn: 11 - bottom };
 }
 function fitTarget(sheet) { return sheet.offsetWidth / 8.5 * pageInfo().limitIn; }
+// Top/bottom of each printable block, in unscaled sheet pixels (the sheet itself may be CSS-scaled on screen).
+const BLOCK_SEL = '.rh, .sum, h2, .row, .sheet li, .proj, .hk, .sk-row, .cover-meta, .cover-signoff, .sheet > p, .rmain > p';
+function blockPositions(sheet) {
+  const r0 = sheet.getBoundingClientRect(), z = r0.width / sheet.offsetWidth || 1;
+  return [...sheet.querySelectorAll(BLOCK_SEL)].map(el => { const r = el.getBoundingClientRect(); return [(r.top - r0.top) / z, (r.bottom - r0.top) / z]; });
+}
+// Map a y position in the print layout to the same spot in the on-screen layout (blocks keep their order).
+function printToScreen(y, P, S) {
+  if (!P.length || P.length !== S.length) return y;
+  let best = -1, lastP = 0, lastS = 0;
+  for (let i = 0; i < P.length; i++) {
+    if (P[i][1] > lastP) { lastP = P[i][1]; lastS = S[i][1]; }
+    if (P[i][1] >= y && (best < 0 || P[i][0] < P[best][0])) best = i;
+  }
+  if (best < 0) return Math.round(lastS + (y - lastP));
+  const [pt] = P[best], [st] = S[best];
+  return Math.round(y >= pt ? st + (y - pt) : st - (pt - y));
+}
 function measure() {
   const sheet = $('resumeSheet');
   const pi = pageInfo(), ppi = sheet.offsetWidth / 8.5;
   sheet.classList.add('measuring');
   const target = fitTarget(sheet);
   const actual = sheet.scrollHeight;
+  const printPos = blockPositions(sheet);
   sheet.classList.remove('measuring');
+  const screenPos = blockPositions(sheet);
   const s = current.styling || {}, linePx = (s.fontSize || 10) * 96 / 72 * (s.lineHeight || 1.24);
   const diff = actual - target, pct = Math.round(actual / target * 100);
   const over = diff > 2, lines = Math.max(1, Math.ceil(diff / linePx));
   lastFit = { over, lines, pct, pages: pi.pages, room: Math.max(0, Math.round(-diff)) };
   const n = pi.pages, word = n === 2 ? 'two pages' : 'one page';
   const p1 = $('pageEnd1'), p2 = $('pageEnd2');
-  p1.style.top = (n === 2 ? pi.breakIn : 11) + 'in';
+  // On screen the add/edit buttons sit between blocks (and are enlarged on phones), so a fixed 11in line drifts
+  // above the content that will really end page 1. Map the print position onto the screen layout instead.
+  // Text must end above the bottom margin, which print repeats at the foot of every page.
+  p1.style.top = printToScreen((11 - pi.bottom) * ppi, printPos, screenPos) + 'px';
   p1.firstElementChild.textContent = n === 2 ? 'Page 2 starts about here' : 'End of page 1';
-  p2.hidden = n !== 2; p2.style.top = pi.limitIn + 'in';
+  p2.hidden = n !== 2; p2.style.top = printToScreen((pi.limitIn - pi.bottom) * ppi, printPos, screenPos) + 'px';
   document.querySelectorAll('.seg-btn').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.pages === n)));
   const chip = $('fitChip');
   chip.className = 'fit ' + (over ? 'over' : 'ok');
@@ -2213,6 +2237,10 @@ function maybeShowPdfTip() {
   if (store.get(K_PDF)) return downloadPdf();
   $('pdfTipOff').checked = false;
   $('pdfSteps').innerHTML = (isMobile() ? PDF_STEPS_PHONE : PDF_STEPS_DESK).map(s => `<li>${esc(s)}</li>`).join('');
+  // STOPGAP(2026-12-05): iPhone/iPad Safari ignores @page margins and prints with its own (~23mm top, ~25mm sides/bottom),
+  // so print can't match the editor exactly on phones. Intended design: generate the PDF in the app on phones
+  // (see TASKS.md "In-app PDF for phones"). Until then, warn honestly.
+  $('pdfPhoneNote').hidden = !isMobile();
   $('pdfDlg').showModal();
 }
 function feedbackHref(text, base) {
