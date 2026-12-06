@@ -208,7 +208,8 @@
     .stage { position: relative; margin: 48px auto 96px; }
     .scaler { width: 8.5in; transform-origin: 0 0; position: relative; }
     .page-end { position: absolute; left: -16px; right: -16px; top: 11in; border-top: 2px dashed var(--pencil); pointer-events: none; }
-    .page-end span { position: absolute; left: 0; bottom: 100%; padding: 1px 8px; border-radius: 6px 6px 0 0; background: var(--pencil); color: #0f2f3a; font: 600 calc(11px * var(--inv, 1)) var(--ui); white-space: nowrap; }
+    /* Vertical tab in the paper's empty left margin, ending at the line, so it never covers resume text. */
+    .page-end span { position: absolute; left: 0; bottom: 100%; writing-mode: vertical-rl; transform: rotate(180deg); padding: 8px 1px; border-radius: 4px; line-height: 1.2; background: var(--pencil); color: #0f2f3a; font: 600 calc(11px * var(--inv, 1)) var(--ui); white-space: nowrap; }
     /* Suggestions beside the page */
     .notes { position: absolute; top: 0; width: 216px; }
     .notes-head { position: absolute; top: -26px; left: 0; color: rgba(255,255,255,.75); font-size: 13px; font-weight: 500; }
