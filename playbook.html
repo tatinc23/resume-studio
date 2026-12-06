@@ -10,6 +10,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <meta name="theme-color" content="#2E5B4F">
+  <script>/* Saved light/dark choice from the editor, applied before first paint. */ try { var t = localStorage.getItem('rs_theme_v1'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <link rel="canonical" href="https://resume.tatinc.us/playbook">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Resume Studio">
@@ -45,10 +46,15 @@
       --r-md: 10px;
     }
     @media (prefers-color-scheme: dark) {
-      :root {
+      :root:not([data-theme="light"]) {
         --paper: #1A1F1D; --field: #121615; --line: #2D3532; --ink: #E8ECEA; --ink-soft: #A3AEA9;
         --mat: #1F3F37; --mat-deep: #183129; --pencil-ink: #7CC6DF; --ok: #6CC08E; --over: #F08A5D;
       }
+    }
+    /* The light/dark choice made in the resume editor's top bar applies here too. */
+    :root[data-theme="dark"] {
+      --paper: #1A1F1D; --field: #121615; --line: #2D3532; --ink: #E8ECEA; --ink-soft: #A3AEA9;
+      --mat: #1F3F37; --mat-deep: #183129; --pencil-ink: #7CC6DF; --ok: #6CC08E; --over: #F08A5D;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }

@@ -7,6 +7,11 @@ State of the work. Stable rules live in `AGENTS.md` / `CLAUDE.md`.
 
 ## Session Log (newest on top)
 
+### 2026-12-06 · Dark mode toggle
+- Sun/moon button in the top bar (next to "?"). On phones (560 px and narrower) it's "Dark mode / Light mode" in the ••• menu instead.
+- It follows the device setting until the visitor picks one. The choice is saved in this browser (`rs_theme_v1`) and applied before the page draws.
+  The career guide uses the same choice. The resume page itself stays white.
+
 ### 2026-12-06 · Full-page samples, two-page sample, page-end line
 - The five resume samples now fill their page (93–98%). Each prints on 1 page.
 - New sample: "Healthcare: Director of Nursing (two pages)". It fills 96% of two pages and prints on 2.
