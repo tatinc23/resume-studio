@@ -15,6 +15,7 @@ prototype, MVP, or demo.
 - `index.html` — the resume editor. One self-contained file (HTML + CSS + JS,
   no frameworks, no build step).
 - `playbook.html` — the career guide. One self-contained file.
+- Brand assets at the repo root (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-*.png`, `site.webmanifest`, `og-image.png`) are shipped by the build script. Their sources are in `brand/`: the logo is the four crop marks plus two text lines (one in pencil blue) on the green desk tile; `brand/og-card.html` renders the 1200×630 share card from a real render of a fictional sample (`brand/sheet-sample.png`). Re-render with Chromium after changing them.
 - `scripts/build-public.sh` — copies the two pages into `dist/` and refuses
   to build if private-looking data appears. The deploy uploads only `dist/`.
 - `.github/workflows/deploy.yml` — deploys `dist/` to Cloudflare Pages on

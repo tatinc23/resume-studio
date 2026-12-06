@@ -6,6 +6,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 rm -rf dist && mkdir dist
 cp index.html playbook.html dist/
+# Brand assets (sources in brand/ in the public repo).
+cp favicon.svg favicon.ico apple-touch-icon.png icon-192.png icon-512.png icon-maskable-512.png site.webmanifest og-image.png dist/
 cat > dist/_headers <<'H'
 /
   Cache-Control: no-cache
@@ -35,7 +37,7 @@ PATTERNS="$SAMPLE"
 # can't hide any other match next to it; every other match still fails the build.
 REPO_URL_RE='github\.com/tatinc23/resume-studio'
 set +e
-LEAKS="$(cat dist/index.html dist/playbook.html | sed -E "s#${REPO_URL_RE}##g" | grep -noiE ".{0,40}(${PATTERNS}).{0,40}")"
+LEAKS="$(cat dist/index.html dist/playbook.html dist/site.webmanifest | sed -E "s#${REPO_URL_RE}##g" | grep -noiE ".{0,40}(${PATTERNS}).{0,40}")"
 rc=$?
 set -e
 if [ "$rc" -eq 2 ]; then echo "ABORT: the guard patterns are invalid, so nothing could be checked." >&2; exit 1; fi
