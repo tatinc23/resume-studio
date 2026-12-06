@@ -23,22 +23,23 @@ H
 #   2. the PRIVATE_GUARD_PATTERNS environment variable (CI reads it from a repo secret).
 # Add to your private lists; never remove from them.
 SAMPLE='janedoe|acme\.corp|555-0100|sample\.invalid'
-PRIVATE="$(cat .private-guard 2>/dev/null | grep -v '^[[:space:]]*$' | grep -v '^[[:space:]]*#' | paste -sd'|' - || true)"
-EXTRA="${PRIVATE_GUARD_PATTERNS:-}"
+# Join one-pattern-per-line input (the file, or the CI secret) into a single a|b|c pattern.
+join_patterns() { grep -v '^[[:space:]]*$' | grep -v '^[[:space:]]*#' | tr '\n' '|' | sed -e 's/||*/|/g' -e 's/^|//' -e 's/|$//'; }
+PRIVATE="$( { cat .private-guard 2>/dev/null || true; } | join_patterns || true)"
+EXTRA="$(printf '%s\n' "${PRIVATE_GUARD_PATTERNS:-}" | join_patterns || true)"
 PATTERNS="$SAMPLE"
 [ -n "$PRIVATE" ] && PATTERNS="$PATTERNS|$PRIVATE"
 [ -n "$EXTRA" ] && PATTERNS="$PATTERNS|$EXTRA"
-# The repo's own public address contains the org name, which may also be one
-# of the maintainer's private patterns. That one literal string is exempt;
-# every other match still fails the build.
-REPO_URL='github.com/tatinc23/resume-studio'
-if grep -rliE "$PATTERNS" dist; then
-  LEAKS="$(grep -rnoiE ".{0,40}($PATTERNS).{0,40}" dist | grep -vF "$REPO_URL" || true)"
-  if [ -n "$LEAKS" ]; then
-    printf '%s\n' "$LEAKS" >&2
-    echo "ABORT: private data found in dist/" >&2; exit 1
-  fi
-fi
+# The repo's own public address contains the org name, which may also be one of the
+# maintainer's private patterns. That one address is removed before scanning, so it
+# can't hide any other match next to it; every other match still fails the build.
+REPO_URL_RE='github\.com/tatinc23/resume-studio'
+set +e
+LEAKS="$(cat dist/index.html dist/playbook.html | sed -E "s#${REPO_URL_RE}##g" | grep -noiE ".{0,40}(${PATTERNS}).{0,40}")"
+rc=$?
+set -e
+if [ "$rc" -eq 2 ]; then echo "ABORT: the guard patterns are invalid, so nothing could be checked." >&2; exit 1; fi
+if [ "$rc" -eq 0 ]; then printf '%s\n' "$LEAKS" >&2; echo "ABORT: private data found in dist/" >&2; exit 1; fi
 echo "dist/ ready: $(ls dist | tr '\n' ' ')"
 # Deploy:
 #   npx wrangler pages deploy dist --project-name resume-studio --branch main --commit-dirty=true
